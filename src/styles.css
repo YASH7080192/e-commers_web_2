@@ -303,3 +303,84 @@
   .catalogPagination{gap:12px;margin-top:22px}
   .catalogPagination .filter{padding:10px 12px}
 }
+
+/* Final phone layout overrides (kept last so earlier desktop QA rules cannot undo them). */
+@media(max-width:650px){
+  .heroEditorial{min-height:0;grid-template-columns:minmax(0,1fr);padding:30px 16px 24px;gap:20px}
+  .heroEditorial .heroText{min-width:0}
+  .heroEditorial h1{font-size:clamp(40px,11vw,50px);line-height:1;margin:14px 0}
+  .heroEditorial .heroText>p{font-size:14px;line-height:1.65}
+  .heroEditorialArt{width:100%;min-height:0;height:auto}
+  .galleryRoomImage{width:100%;height:auto;aspect-ratio:1.35;object-fit:cover;border-radius:12px}
+  .heroEditorial .heroActs{align-items:stretch;gap:9px}
+  .heroEditorial .heroActs .btn{min-height:44px;padding:11px 13px;font-size:11px}
+  .section{width:100%;padding-left:16px;padding-right:16px}
+  .categoryEditorial{padding-top:38px;padding-bottom:44px}
+  .categoryTileGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .categoryTile{min-width:0;min-height:120px;padding:13px;border-radius:11px}
+  .categoryTile span{font-size:15px;overflow-wrap:anywhere}
+  .featuredEditorial .sectionHead h2{font-size:30px}
+  .featuredEditorial .sectionHead .textLink{white-space:normal}
+  .productGrid,.catalogGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .productCard{min-width:0;border-radius:11px}
+  .productArt{height:clamp(150px,53vw,205px);min-height:0}
+  .productBody{padding:10px}
+  .productBody h3{font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+  .productBody p{height:auto;min-height:0;max-height:3em;overflow:hidden}
+  .productOptions{gap:6px;align-items:flex-start;flex-direction:column}
+  .productOptions select{max-width:100%;min-height:36px}
+  .customEditorial{grid-template-columns:minmax(0,1fr);gap:26px;padding:48px 18px}
+  .customComposition{height:240px}
+  .benefitsEditorial{width:100%;padding:46px 18px}
+  .storyEditorial{width:100%;padding:48px 18px}
+  .footer{padding-left:18px;padding-right:18px}
+  .footerMain{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
+  .footerMain>div{min-width:0;overflow-wrap:anywhere}
+}
+@media(max-width:380px){
+  .navin{padding-left:10px;padding-right:10px}
+  .brand{gap:6px}
+  .brand strong{font-size:12px}
+  .brand small{font-size:6px;letter-spacing:.1em}
+  .logo{width:34px;height:34px}
+  .actions .bagBtn{font-size:10px;padding:7px 8px}
+  .mobileMenu{padding:4px}
+  .heroEditorial .heroActs{flex-direction:column;align-items:stretch}
+  .productOptions select{font-size:9px}
+}
+
+/* Keep the desktop hero and navigation composed at laptop widths. */
+@media(min-width:651px) and (max-width:1400px){
+  .navin{gap:16px;padding-left:clamp(20px,3vw,42px);padding-right:clamp(20px,3vw,42px)}
+  .brand{min-width:190px}
+  .links{flex:1;min-width:0;justify-content:space-between;gap:clamp(8px,1.1vw,15px);margin:0}
+  .links a{font-size:11px;white-space:nowrap}
+  .actions{gap:6px;flex:none}
+  .actions .iconBtn{padding:5px}
+  .actions .bagBtn{padding:9px 11px}
+  .heroEditorial{min-height:560px;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:clamp(28px,4vw,56px);padding:58px clamp(32px,5vw,70px)}
+  .heroEditorial .heroText{max-width:560px}
+  .heroEditorial h1{font-size:clamp(48px,4.5vw,62px);line-height:1.02;margin:20px 0}
+  .heroEditorialArt{min-height:430px}
+  .galleryRoomImage{height:430px}
+}
+@media(min-width:651px) and (max-width:900px){
+  .navin{position:relative;min-height:64px;padding:10px 20px}
+  .brand{min-width:0}
+  .mobileMenu{display:inline-flex;order:2;padding:8px}
+  .actions{order:3;margin-left:0}
+  .actions .iconBtn{display:none}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;z-index:12;margin:0;padding:12px 20px;background:#fff;box-shadow:0 12px 20px #19271c20;flex-direction:column;gap:0}
+  .links.open{display:flex;max-height:calc(100vh - 76px);overflow-y:auto}
+  .links a{padding:12px 3px;border-bottom:1px solid #edf0eb;font-size:13px}
+  .links .mobileOnlyLink{display:block!important}
+  .categoryNav{display:flex;max-width:100%;overflow-x:auto;gap:12px;padding:9px 20px;white-space:nowrap}
+  .heroEditorial{grid-template-columns:minmax(0,1fr);gap:26px;padding:48px 28px}
+  .heroEditorial h1{font-size:clamp(48px,7vw,62px)}
+  .heroEditorialArt{min-height:0}
+  .galleryRoomImage{height:auto;aspect-ratio:1.8}
+  .categoryTileGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .benefitsEditorial{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px}
+  .benefitsEditorial .benefitsIntro{grid-column:1/-1}
+  .footerMain{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+}
