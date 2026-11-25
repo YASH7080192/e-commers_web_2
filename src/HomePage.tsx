@@ -36,7 +36,7 @@ export default function HomePage({ categories, products, loading, catalogError, 
         <div className="sectionHead"><div><div className="eyebrow">FIND YOUR WALL’S MOOD</div><h2 id="shop-categories">Shop by category</h2><p>Explore the collections available in our shop.</p></div></div>
         {categories.length ? <div className="categoryTileGrid">{categories.map((category,index)=><Link className={`categoryTile categoryTone${index%4}`} to={`/category/${encodeURIComponent(category.slug)}`} key={category._id}>
           {category.image&&<img src={category.image} alt="" loading="lazy"/>}<span>{category.name}</span><small>Explore collection</small><ArrowRight aria-hidden="true" size={18}/>
-        </Link>)}</div> : <div className="empty categoryEmpty">Shop collections are being prepared. Please check back soon.</div>}
+        </Link>)}</div> : loading ? <div className="loading">Categories load ho rahi hain…</div> : catalogError ? <div className="notice categoryEmpty" role="alert">{catalogError}</div> : <div className="empty categoryEmpty">Shop collections are being prepared. Please check back soon.</div>}
       </section>
 
       <section className="section featuredEditorial" id="collection" aria-labelledby="featured-title">
