@@ -24,7 +24,7 @@ export default function HomePage({ categories, products, loading, catalogError, 
       <section className="hero heroEditorial">
         <div className="heroText">
           <div className="eyebrow">PANDIT JI POSTER WALI · CONNAUGHT PLACE</div>
-          <h1>Make your walls<br/><em>feel like home.</em></h1>
+          <h1>Pandit Ji Poster Wale<br/><em>Photo Frames &amp; Frames Design</em></h1>
           <p>Thoughtful art prints for the rooms you love. Find your next favourite from our curated poster collection.</p>
           <div className="heroActs"><Link className="btn btn-dark" to="/search">Shop posters <ArrowRight size={16}/></Link><Link className="btn btn-light" to="/custom-poster">Create a custom print</Link></div>
           <div className="heroContact"><a href="tel:+918383898233">Call 83838 98233</a><span>Connaught Place · near Haldiram’s, New Delhi</span></div>

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /login
+Disallow: /admin
+Disallow: /admin/login
+
+Sitemap: https://pandit-ji-poster-store.vercel.app/sitemap.xml
