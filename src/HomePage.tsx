@@ -1,75 +1,25 @@
-import type { ReactNode } from 'react';
-import { ArrowRight, Frame, MapPin, Printer, ShieldCheck, Truck } from 'lucide-react';
+﻿import { useEffect, useState, type ReactNode } from 'react';
+import { Frame, Headphones, MapPin, PackageCheck, Printer, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { request } from './api';
 
 type Category = { _id: string; name: string; slug: string; image?: string };
-type Product = {
-  _id: string; name: string; slug: string; description: string; category: string; images: string[];
-  variants: Array<{ _id?: string; size: string; paperQuality: string; finish: string; frame?: string; price: number; originalPrice?: number; stock: number; sku?: string; active?: boolean }>;
-  featured: boolean; active: boolean; inventoryVerified?: boolean; discountPrice?: number; tag?: string; quote?: string; bg?: string; averageRating?: number; reviewCount?: number; createdAt?: string;
-};
+type Product = { _id: string; name: string; slug: string; description: string; category: string; images: string[]; variants: Array<{ _id?: string; size: string; paperQuality: string; finish: string; frame?: string; price: number; originalPrice?: number; stock: number; sku?: string; active?: boolean }>; featured: boolean; active: boolean; inventoryVerified?: boolean; discountPrice?: number; tag?: string; quote?: string; bg?: string; averageRating?: number; reviewCount?: number; createdAt?: string };
+type Banner = { _id:string; title:string; description?:string; image:string; href?:string };
 
-export default function HomePage({ categories, products, loading, catalogError, sort, setSort, renderProduct }: {
-  categories: Category[];
-  products: Product[];
-  loading: boolean;
-  catalogError: string;
-  sort: 'featured'|'price-low'|'price-high'|'newest';
-  setSort: (sort: 'featured'|'price-low'|'price-high'|'newest') => void;
-  renderProduct: (product: Product) => ReactNode;
-}) {
-  const verified = products.filter(product => product.active && product.inventoryVerified).slice(0, 4);
-  return <>
-    <main id="home">
-      <section className="hero heroEditorial">
-        <div className="heroText">
-          <div className="eyebrow">PANDIT JI POSTER WALI · CONNAUGHT PLACE</div>
-          <h1>Pandit Ji Poster Wale<br/><em>Photo Frames &amp; Frames Design</em></h1>
-          <p>Thoughtful art prints for the rooms you love. Find your next favourite from our curated poster collection.</p>
-          <div className="heroActs"><Link className="btn btn-dark" to="/search">Shop posters <ArrowRight size={16}/></Link><Link className="btn btn-light" to="/custom-poster">Create a custom print</Link></div>
-          <div className="heroContact"><a href="tel:+918383898233">Call 83838 98233</a><span>Connaught Place · near Haldiram’s, New Delhi</span></div>
-        </div>
-        <div className="heroArt heroEditorialArt"><img className="galleryRoomImage" src="/gallery-room.svg" alt="A warm living room with framed art prints above a sofa"/></div>
-      </section>
-
-      <section className="section categoryEditorial" aria-labelledby="shop-categories">
-        <div className="sectionHead"><div><div className="eyebrow">FIND YOUR WALL’S MOOD</div><h2 id="shop-categories">Shop by category</h2><p>Explore the collections available in our shop.</p></div></div>
-        {categories.length ? <div className="categoryTileGrid">{categories.map((category,index)=><Link className={`categoryTile categoryTone${index%4}`} to={`/category/${encodeURIComponent(category.slug)}`} key={category._id}>
-          {category.image&&<img src={category.image} alt="" loading="lazy"/>}<span>{category.name}</span><small>Explore collection</small><ArrowRight aria-hidden="true" size={18}/>
-        </Link>)}</div> : loading ? <div className="loading">Categories load ho rahi hain…</div> : catalogError ? <div className="notice categoryEmpty" role="alert">{catalogError}</div> : <div className="empty categoryEmpty">Shop collections are being prepared. Please check back soon.</div>}
-      </section>
-
-      <section className="section featuredEditorial" id="collection" aria-labelledby="featured-title">
-        <div className="sectionHead"><div><div className="eyebrow">SELECTED WORKS</div><h2 id="featured-title">Featured collection</h2><p>Published, verified prints from our store.</p></div><Link className="textLink" to="/search">View all posters <ArrowRight size={15}/></Link></div>
-        <div className="collectionTools"><label className="sortControl">Sort featured prints <select value={sort} onChange={event=>setSort(event.target.value as typeof sort)}><option value="featured">Featured</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="newest">Newest</option></select></label></div>
-        {loading&&<div className="loading">Collection load ho rahi hai…</div>}{catalogError&&<div className="notice" role="status">{catalogError}</div>}
-        {verified.length ? <div className="productGrid">{verified.map(renderProduct)}</div> : !loading&&!catalogError ? <div className="empty featuredEmpty"><span className="emptyArtwork" aria-hidden="true">P</span><h3>New prints are on the way</h3><p>Our featured collection will appear here when verified products are published.</p><Link className="btn btn-outline" to="/search">Browse the catalogue</Link></div> : null}
-      </section>
-
-      <section className="customEditorial" aria-labelledby="custom-title">
-        <div className="customComposition" aria-hidden="true"><div className="compositionFrame"><div className="compositionPrint"><span></span><i></i><b></b></div></div><div className="compositionSwatch"></div></div>
-        <div className="customCopy"><div className="eyebrow">MADE FOR YOUR SPACE</div><h2 id="custom-title">Your photo.<br/>Your size.<br/><em>Your wall.</em></h2><p>Bring your own artwork or photograph. Choose a size, paper and frame, then our shop will confirm the details with you.</p><Link className="btn btn-dark" to="/custom-poster">Create a custom print <ArrowRight size={16}/></Link></div>
-      </section>
-
-      <section className="benefitsEditorial" aria-labelledby="benefits-title">
-        <div className="benefitsIntro"><div className="eyebrow">THE PANDIT JI PROMISE</div><h2 id="benefits-title">Made with care,<br/>from print to frame.</h2></div>
-        <div className="benefitItem"><Printer aria-hidden="true"/><b>Premium printing</b><span>Careful colour and crisp detail.</span></div>
-        <div className="benefitItem"><ShieldCheck aria-hidden="true"/><b>Quality materials</b><span>Thoughtful paper and finish options.</span></div>
-        <div className="benefitItem"><Frame aria-hidden="true"/><b>Sizes and framing</b><span>Choose the fit for your space.</span></div>
-        <div className="benefitItem"><MapPin aria-hidden="true"/><b>Connaught Place shop</b><span>Local pickup by arrangement.</span></div>
-        <div className="benefitItem"><Truck aria-hidden="true"/><b>Delivery updates</b><span>Order status available online.</span></div>
-      </section>
-
-      <section className="storyEditorial" aria-labelledby="story-title">
-        <div className="storyMark" aria-hidden="true">P<span>W</span></div>
-        <div className="storyCopy"><div className="eyebrow">A LITTLE SHOP IN THE HEART OF DELHI</div><h2 id="story-title">From Connaught Place<br/>to your favourite wall.</h2><p>Pandit Ji Poster Wali is a neighbourhood poster shop with a love for art that makes a space feel personal. Visit us in Connaught Place or explore the collection online.</p><Link className="textLink" to="/about">Read our story <ArrowRight size={15}/></Link></div>
-      </section>
-    </main>
-    <footer className="footer"><div className="footerMain">
-      <div><Link to="/" className="brand footerBrand"><span className="logo">P</span><span><strong>Pandit Ji Poster Wali</strong><small>PRINTS THAT FEEL LIKE HOME</small></span></Link><p>A little shop with big ideas.<br/>Connaught Place, New Delhi.</p></div>
-      <div><b>Explore</b><Link to="/search">Shop all posters</Link><Link to="/custom-poster">Create your own poster</Link><Link to="/about">About us</Link></div>
-      <div><b>Help</b><Link to="/contact">Contact</Link><Link to="/shipping">Shipping</Link><Link to="/policies">Returns</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/faq">FAQ</Link><Link to="/track">Track your order</Link></div>
-      <div><b>Visit or call</b><a href="tel:+918383898233">83838 98233</a><a href="https://www.google.com/maps/search/?api=1&query=Haldiram%2C+Connaught+Place%2C+New+Delhi" target="_blank" rel="noreferrer">Connaught Place, near Haldiram’s, New Delhi</a></div>
-    </div><div className="footerBottom"><span>Copyright 2026 Pandit Ji Poster Wali</span><span>Made with care in Delhi</span><Link to="/admin/login">Store admin</Link></div></footer>
-  </>;
+export default function HomePage({ categories, loading, catalogError, renderProduct }: { categories:Category[]; products:Product[]; loading:boolean; catalogError:string; sort:'featured'|'price-low'|'price-high'|'newest'; setSort:(sort:'featured'|'price-low'|'price-high'|'newest')=>void; renderProduct:(product:Product)=>ReactNode }) {
+  const [featured,setFeatured]=useState<Product[]>([]), [newest,setNewest]=useState<Product[]>([]), [banners,setBanners]=useState<Banner[]>([]), [sectionsLoading,setSectionsLoading]=useState(true);
+  useEffect(()=>{let active=true; Promise.allSettled([request<{products:Product[]}>('/products?featured=true&pageSize=4'),request<{products:Product[]}>('/products?sort=newest&pageSize=4'),request<{banners:Banner[]}>('/banners')]).then(([f,n,b])=>{if(!active)return;if(f.status==='fulfilled')setFeatured(f.value.products);if(n.status==='fulfilled')setNewest(n.value.products);if(b.status==='fulfilled')setBanners(b.value.banners);setSectionsLoading(false)});return()=>{active=false}},[]);
+  const banner=banners[0]; const bannerHref=banner?.href?.startsWith('/')&&!banner.href.startsWith('//')?banner.href:'/search';
+  return <><main id="home" className="homeRefresh">
+    <section className="homeHero"><div className="homeHeroCopy"><p className="homeKicker">ART FOR THE SPACES YOU LOVE</p><h1>Make room<br/>for <em>your story.</em></h1><p>Discover posters and framed prints for the walls that feel like you. Thoughtfully brought to you from our shop in Connaught Place.</p><div className="homeHeroActions"><Link className="homeButton homeButtonDark" to="/search">Shop the collection</Link><Link className="homeButton homeButtonOutline" to="/custom-poster">Create a custom print</Link></div><div className="homeHeroNote"><MapPin size={17}/> Connaught Place, New Delhi</div></div><div className="homeHeroImage"><img src="/wall-art-interior.png" alt="Illustrative interior with framed wall art"/><span>Art for every corner</span></div></section>
+    <section className="homeServiceStrip" aria-label="Shopping services"><span><Printer/> Print and paper options</span><span><Frame/> Sizes and framing</span><span><PackageCheck/> Order tracking</span><span><Headphones/> Shop support</span></section>
+    {banner&&<section className="homePromotion"><img src={banner.image} alt="" loading="lazy"/><div><p className="homeKicker">FROM THE SHOP</p><h2>{banner.title}</h2>{banner.description&&<p>{banner.description}</p>}<Link className="homeButton homeButtonLight" to={bannerHref}>Explore</Link></div></section>}
+    <section className="homeSection"><div className="homeHeading"><div><p className="homeKicker">FIND SOMETHING THAT FEELS LIKE YOU</p><h2>Explore by category</h2><p>Find a little inspiration for your walls.</p></div><Link className="homeTextLink" to="/search">Shop all posters</Link></div>{categories.length?<div className="homeCategoryGrid">{categories.map(category=><Link className="homeCategory" key={category._id} to={`/category/${encodeURIComponent(category.slug)}`}>{category.image&&<img src={category.image} alt="" loading="lazy" onError={e=>{e.currentTarget.style.display='none'}}/>}<span>{category.name}<small>Explore collection</small></span></Link>)}</div>:<div className="homeEmpty" role={catalogError?'alert':'status'}>{loading?'Loading collections…':catalogError?'Collections are temporarily unavailable.':'Our collections are being prepared.'}</div>}</section>
+    {(sectionsLoading||featured.length>0)&&<section className="homeSection"><div className="homeHeading"><div><p className="homeKicker">CHOSEN BY OUR SHOP</p><h2>Featured collection</h2><p>A selection of prints picked for your space.</p></div><Link className="homeTextLink" to="/search">View all posters</Link></div>{sectionsLoading?<p className="homeEmpty">Loading featured prints…</p>:<div className="productGrid">{featured.map(renderProduct)}</div>}</section>}
+    {newest.length>0&&<section className="homeSection"><div className="homeHeading"><div><p className="homeKicker">FRESH FROM THE SHOP</p><h2>Recently added</h2><p>Explore the latest additions to our collection.</p></div><Link className="homeTextLink" to="/search?sort=newest">See new arrivals</Link></div><div className="productGrid">{newest.map(renderProduct)}</div></section>}
+    <section className="homeCustom"><div className="homeCustomImage"><img src="/wall-art-interior.png" alt="Illustrative framed wall art in a home" loading="lazy"/></div><div className="homeCustomCopy"><p className="homeKicker">MADE PERSONAL</p><h2>Your memories,<br/><em>beautifully framed.</em></h2><p>Have a photograph or idea in mind? Share it with our team and choose your preferred size, paper and frame. We’ll confirm the details and quotation with you.</p><div className="homeSteps"><span><b>01</b> Share your idea</span><span><b>02</b> Review your quote</span><span><b>03</b> Approve your design</span></div><Link className="homeButton homeButtonDark" to="/custom-poster">Start a custom request</Link><small>Images are for inspiration; your design is confirmed with the shop.</small></div></section>
+    <section className="homeValues"><div><p className="homeKicker">THOUGHTFULLY MADE</p><h2>A little care in<br/>every detail.</h2></div><article><Printer/><h3>Print your way</h3><p>Explore available sizes, paper and finishes.</p></article><article><ShieldCheck/><h3>Shop with confidence</h3><p>Pricing and availability are checked at checkout.</p></article><article><Headphones/><h3>Here to help</h3><p>Talk to our team about your print or order.</p></article></section>
+    <section className="homeStory"><p className="homeKicker">A SHOP IN THE HEART OF DELHI</p><h2>From Connaught Place<br/>to your favourite wall.</h2><p>Pandit Ji Poster Wali brings together posters, prints and personal ideas for the spaces you call your own.</p><Link className="homeTextLink" to="/contact">Get in touch</Link></section>
+  </main><footer className="homeFooter"><div className="homeFooterGrid"><div><Link to="/" className="homeFooterBrand">PANDIT JI <span>POSTER WALI</span></Link><p>Art for the spaces you love.<br/>Connaught Place, New Delhi.</p></div><div><b>Explore</b><Link to="/search">Shop all posters</Link><Link to="/custom-poster">Custom prints</Link><Link to="/about">Our story</Link></div><div><b>Customer care</b><Link to="/contact">Contact us</Link><Link to="/track">Track an order</Link><Link to="/shipping">Shipping</Link><Link to="/policies">Returns</Link><Link to="/faq">FAQs</Link></div><div><b>Information</b><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><a href="tel:+918383898233">83838 98233</a><a href="https://www.google.com/maps/search/?api=1&query=Haldiram%2C+Connaught+Place%2C+New+Delhi" target="_blank" rel="noreferrer">Find us in Connaught Place</a></div></div><div className="homeFooterBottom">© {new Date().getFullYear()} Pandit Ji Poster Wali <Link to="/admin/login">Store admin</Link></div></footer></>;
 }

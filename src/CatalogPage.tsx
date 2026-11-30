@@ -1,47 +1,24 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+﻿import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { request } from './api';
 
-type Category = { _id: string; name: string; slug: string };
-type Variant = { size: string; paperQuality: string; finish: string; price: number; stock: number };
-type Product = { _id: string; name: string; slug: string; description: string; category: string; images: string[]; variants: Variant[]; featured: boolean; active: boolean; discountPrice?: number; tag?: string; quote?: string; bg?: string; createdAt?: string; averageRating?: number; reviewCount?: number };
+type Category = {_id:string;name:string;slug:string};
+type Variant = {size:string;paperQuality:string;finish:string;frame?:string;price:number;stock:number};
+type Product = {_id:string;name:string;slug:string;description:string;category:string;images:string[];variants:Variant[];featured:boolean;active:boolean;discountPrice?:number;tag?:string;quote?:string;bg?:string;createdAt?:string;averageRating?:number;reviewCount?:number};
 type SortOption = 'featured'|'popular'|'price-low'|'price-high'|'newest';
-
-export default function CatalogPage({ products, categories, loading = false, catalogError = '', renderProduct }: { products: Product[]; categories: Category[]; loading?: boolean; catalogError?: string; renderProduct: (product: Product) => ReactNode }) {
-  const params = new URLSearchParams(window.location.search);
-  const slug = decodeURIComponent(window.location.pathname.split('/').pop() || '');
-  const category = categories.find(item => item.slug === slug)?.name || slug;
-  const sizes = [...new Set(products.flatMap(product => product.variants.map(variant => variant.size)))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  const isSearch = window.location.pathname === '/search';
-  const term = (params.get('q') || '').trim().toLowerCase();
-  const [sort, setSort] = useState<SortOption>(params.get('sort') === 'newest' ? 'newest' : params.get('sort') === 'popular' ? 'popular' : 'featured');
-  const [page, setPage] = useState(1);
-  const [maxPrice, setMaxPrice] = useState('');
-  const [size, setSize] = useState('');
-  const [inStock, setInStock] = useState(false);
-  const results = useMemo(() => products.filter(product => product.active
-    && (!isSearch || !term || `${product.name} ${product.category} ${product.description}`.toLowerCase().includes(term))
-    && (isSearch || product.category.toLowerCase() === category.toLowerCase())
-    && (!size || product.variants.some(variant => variant.size === size))
-    && (!maxPrice || product.variants.some(variant => variant.price <= Number(maxPrice)))
-    && (!inStock || product.variants.some(variant => variant.stock > 0)))
-    .sort((a, b) => sort === 'price-low' ? (a.variants[0]?.price || 0) - (b.variants[0]?.price || 0)
-      : sort === 'price-high' ? (b.variants[0]?.price || 0) - (a.variants[0]?.price || 0)
-      : sort === 'newest' ? new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()
-      : sort === 'popular' ? (b.reviewCount || 0) - (a.reviewCount || 0)
-      : Number(b.featured) - Number(a.featured)), [products, isSearch, term, category, size, maxPrice, inStock, sort]);
-  const pageSize = 12;
-  const pageCount = Math.max(1, Math.ceil(results.length / pageSize));
-  const pagedResults = results.slice((page - 1) * pageSize, page * pageSize);
-  const catalogUnavailable = products.length === 0;
-
-  return <main className="catalogPage">
-    <nav className="breadcrumbs"><Link to="/">Home</Link><span>›</span><span>{isSearch ? 'Search results' : category}</span></nav>
-    {!isSearch && categories.length > 0 && <nav className="catalogMobileCategories" aria-label="Browse poster categories">{categories.map(item => <Link className={item.slug === slug ? 'active' : ''} key={item._id} to={`/category/${encodeURIComponent(item.slug)}`}>{item.name}</Link>)}</nav>}
-    <div className="catalogHeading"><div><div className="eyebrow">{isSearch ? 'SEARCH THE COLLECTION' : 'SHOP BY CATEGORY'}</div><h1>{isSearch ? (term ? `Results for “${params.get('q')}”` : 'Search posters') : category}</h1>{!catalogUnavailable&&!loading&&<p>{results.length} poster{results.length === 1 ? '' : 's'} in this collection</p>}</div>
-      {!catalogUnavailable&&!loading&&<label>Sort products<select value={sort} onChange={event => { setSort(event.target.value as SortOption); setPage(1); }}><option value="featured">Featured</option><option value="popular">Best sellers</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="newest">Newest</option></select></label>}</div>
-    {loading ? <div className="empty catalogEmpty" role="status"><h2>Loading the collection…</h2><p>Checking current shop availability.</p></div>
-      : catalogUnavailable ? <div className="empty catalogEmpty catalogStatus" role={catalogError ? 'alert' : 'status'}><h2>{catalogError ? 'Shop catalogue unavailable' : 'The collection is being prepared'}</h2><p>{catalogError ? `We could not reach the live shop catalogue. ${catalogError} Please try again shortly or contact the shop.` : 'There are no verified posters published yet. We will show the collection here as soon as the shop adds genuine photos and confirms availability.'}</p><div className="catalogStatusActions">{catalogError&&<button className="btn btn-dark" onClick={()=>window.location.reload()}>Try again</button>}<Link className="btn btn-outline" to="/custom-poster">Request a custom print</Link><a className="textLink" href="tel:+918383898233">Call the shop</a></div></div>
-      : <div className="catalogLayout"><aside className="catalogFilters"><h2>Filter posters</h2><label>Maximum price<input type="number" min="0" placeholder="Any price" value={maxPrice} onChange={event => { setMaxPrice(event.target.value); setPage(1); }}/></label><label>Size<select value={size} onChange={event => { setSize(event.target.value); setPage(1); }}><option value="">All sizes</option>{sizes.map(value => <option key={value}>{value}</option>)}</select></label><label className="filterCheck"><input type="checkbox" checked={inStock} onChange={event => { setInStock(event.target.checked); setPage(1); }}/> In stock only</label><button className="textLink" onClick={() => { setMaxPrice(''); setSize(''); setInStock(false); setSort('featured'); setPage(1); }}>Clear filters</button>{!isSearch && <div className="categoryFilterLinks"><h3>Categories</h3>{categories.map(item => <Link key={item._id} to={`/category/${item.slug}`}>{item.name}</Link>)}</div>}</aside>
-        {results.length ? <><div className="productGrid catalogGrid">{pagedResults.map(product => <div key={product._id}>{renderProduct(product)}</div>)}</div><div className="catalogPagination"><button className="filter" disabled={page <= 1} onClick={() => setPage(current => current - 1)}>Previous</button><span>Page {page} of {pageCount}</span><button className="filter" disabled={page >= pageCount} onClick={() => setPage(current => current + 1)}>Next</button></div></> : <div className="empty catalogEmpty"><h2>No posters match this search</h2><p>Try a different keyword or clear the filters to browse the live collection.</p><Link className="btn btn-dark" to="/search">Browse all posters</Link></div>}</div>}
-  </main>;
+type Response = {products:Product[];pagination:{page:number;pages:number;total:number}};
+export default function CatalogPage({products,categories,loading=false,renderProduct}:{products:Product[];categories:Category[];loading?:boolean;catalogError?:string;renderProduct:(product:Product)=>ReactNode}) {
+  const location=useLocation(); const params=new URLSearchParams(location.search); const isSearch=location.pathname==='/search';
+  const slug=decodeURIComponent(location.pathname.split('/').pop()||''); const category=categories.find(item=>item.slug===slug)?.name;
+  const term=(params.get('q')||'').trim(); const initialSort:SortOption=params.get('sort')==='newest'?'newest':params.get('sort')==='popular'?'popular':'featured';
+  const [sort,setSort]=useState<SortOption>(initialSort),[page,setPage]=useState(1),[maxPrice,setMaxPrice]=useState(''),[size,setSize]=useState(''),[frame,setFrame]=useState(''),[minRating,setMinRating]=useState('');
+  const [data,setData]=useState<Response|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+  const sizes=useMemo(()=>[...new Set(products.flatMap(product=>product.variants.map(v=>v.size)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})),[products]);
+  const frames=useMemo(()=>[...new Set(products.flatMap(product=>product.variants.map(v=>v.frame).filter((v):v is string=>Boolean(v))))].sort(),[products]);
+  useEffect(()=>{setSort(initialSort);setPage(1)},[location.pathname,location.search]);
+  useEffect(()=>{let active=true;if(!isSearch&&!category){if(!loading){setBusy(false);setData({products:[],pagination:{page:1,pages:0,total:0}})}return}setBusy(true);setError('');const timer=setTimeout(()=>{const query=new URLSearchParams({page:String(page),pageSize:'12',sort});if(isSearch&&term)query.set('search',term);if(category&&!isSearch)query.set('category',category);if(size)query.set('size',size);if(frame)query.set('frame',frame);if(maxPrice)query.set('maxPrice',maxPrice);if(minRating)query.set('minRating',minRating);request<Response>(`/products?${query}`).then(result=>{if(active)setData(result)}).catch(e=>{if(active)setError(e instanceof Error?e.message:'Could not load the catalogue')}).finally(()=>{if(active)setBusy(false)})},200);return()=>{active=false;clearTimeout(timer)}},[isSearch,category,loading,term,page,sort,size,frame,maxPrice,minRating,retry]);
+  const clear=()=>{setSize('');setFrame('');setMaxPrice('');setMinRating('');setSort('featured');setPage(1)};
+  return <main className="catalogPage"><nav className="breadcrumbs"><Link to="/">Home</Link><span>›</span><span>{isSearch?'Shop':category||'Category'}</span></nav><div className="catalogHeading"><div><div className="eyebrow">THE POSTER COLLECTION</div><h1>{isSearch?(term?`Results for “${term}”`:'Shop all posters'):(category||'Collection')}</h1>{!busy&&!error&&<p>{data?.pagination.total||0} posters found</p>}</div><label>Sort products<select value={sort} onChange={e=>{setSort(e.target.value as SortOption);setPage(1)}}><option value="featured">Featured</option><option value="popular">Most reviewed</option><option value="newest">Recently added</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></label></div>
+    <div className="catalogLayout"><aside className="catalogFilters"><h2>Filter posters</h2><label>Maximum price<input type="number" min="0" value={maxPrice} placeholder="Any price" onChange={e=>{setMaxPrice(e.target.value);setPage(1)}}/></label><label>Size<input list="catalog-sizes" value={size} placeholder="All sizes" onChange={e=>{setSize(e.target.value);setPage(1)}}/><datalist id="catalog-sizes">{sizes.map(value=><option value={value} key={value}/>)}</datalist></label><label>Frame<input list="catalog-frames" value={frame} placeholder="All frames" onChange={e=>{setFrame(e.target.value);setPage(1)}}/><datalist id="catalog-frames">{frames.map(value=><option value={value} key={value}/>)}</datalist></label><label>Minimum rating<select value={minRating} onChange={e=>{setMinRating(e.target.value);setPage(1)}}><option value="">Any rating</option><option value="4">4 stars and up</option><option value="3">3 stars and up</option></select></label><button className="textLink" type="button" onClick={clear}>Clear filters</button>{categories.length>0&&<div className="categoryFilterLinks"><h3>Categories</h3>{categories.map(item=><Link key={item._id} to={`/category/${encodeURIComponent(item.slug)}`}>{item.name}</Link>)}</div>}</aside>
+    <div className="catalogResults">{busy?<div className="homeEmpty" role="status">Loading the collection…</div>:error?<div className="homeEmpty" role="alert"><p>We couldn’t load the collection. {error}</p><button className="btn btn-dark" onClick={()=>setRetry(n=>n+1)}>Try again</button></div>:data?.products.length?<><div className="productGrid catalogGrid">{data.products.map(product=><div key={product._id}>{renderProduct(product)}</div>)}</div><div className="catalogPagination"><button className="filter" disabled={page<=1} onClick={()=>setPage(n=>n-1)}>Previous</button><span>Page {page} of {data.pagination.pages}</span><button className="filter" disabled={page>=data.pagination.pages} onClick={()=>setPage(n=>n+1)}>Next</button></div></>:<div className="homeEmpty"><p>No posters match these filters.</p><button className="btn btn-outline" onClick={clear}>Clear filters</button></div>}</div></div></main>;
 }

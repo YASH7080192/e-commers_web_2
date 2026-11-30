@@ -1,0 +1,54 @@
+﻿# Upgrade audit and implementation plan
+
+This is an initial source review, not a production certification. Preserve the configured database and private uploads; do not seed or run integration tests against a shop database.
+
+## Findings
+- Public products require `active`, `inventoryVerified`, and an active in-stock variant. Categories require `active`. These conditions can explain missing records, but the live database and image URLs have not been inspected.
+- The storefront fetches only the first 100 products and filters them in the browser. Large catalogues, direct product links, filtering and pagination need a server-backed redesign.
+- The home featured section previously included products that were not marked featured. It now checks the featured flag.
+- Category images and order are supported by the model but were not editable through the category UI. The UI now supports image URLs or existing local product image paths, ordering, descriptions and visibility. Category names remain unchanged because products reference them by name.
+- Local product images require persistent storage; serverless deployment requires configured Cloudinary. Custom request images use separate private storage.
+- Authentication, payment, stock, order lifecycle, notifications, returns, POS and admin features exist in varying degrees of completion. They require a full safety review and integration testing before deployment. No live service or business data has been verified.
+
+## Phases remaining
+1. Audit every route, model, component, security boundary, and integration; map existing behavior and establish disposable test infrastructure.
+2. Rework catalogue and product loading around paginated APIs; verify images, search, filters, featured items and admin workflows against genuine test records.
+3. Build the responsive design system and redesign storefront, customer account, admin and POS using genuine configured content.
+4. Complete authentication, checkout, payment verification and webhooks, stock concurrency, order transitions, returns and private custom requests with integration tests.
+5. Finish notifications, operational settings, analytics and accessibility; test end-to-end using a disposable database and payment test credentials.
+6. Conduct security, mobile, performance and deployment review; obtain real business content and production configuration before launch.
+
+## Verification in this environment
+- TypeScript frontend and server checks completed as part of `npm run build`; Vite then failed because esbuild could not read an ancestor directory in the sandbox.
+- `npm test` failed before tests ran: Node reported `uv_os_get_passwd` / `ENOMEM` while loading tsx. Database integration tests were not run.
+
+## Progress checklist (1 December 2026)
+
+- **Implemented — Homepage refresh:** responsive layout, generated illustrative interior image, category covers with fallback, configured banner, real featured products and recently added products, custom request section, service information and footer. Product-backed sections are hidden when empty; no sales or reviews are invented. Browser visual QA remains blocked.
+- **Implemented — Header search:** desktop and mobile search with API product and category suggestions. Search still requires live API and database verification.
+- **Implemented — Catalogue:** API-backed pagination, search, category, size, frame, maximum variant price, rating and sorting. Option suggestions come from the initial catalogue response. Discount-aware price filtering/sorting, full filter coverage, live database verification and mobile visual QA remain pending.
+- **Implemented — Product and cart loading:** direct product detail fetch, cart item hydration by public product ID, quantity on product detail, and checkout blocking when an item is missing or its requested quantity exceeds stock. Full cart merge, error handling and checkout lifecycle still require review and integration tests.
+- **Implemented — Routing and build:** unknown client routes display a not-found page; Vite uses `--configLoader runner` to avoid the sandbox config-loader access failure. Existing Vercel rewrite configuration was inspected; deployment was not tested.
+- **Tested — Build and local HTTP:** `npm.cmd run build` succeeded after the homepage and catalogue phase. Vite development server returned HTTP 200 for `/`, `/search`, `/product/example` and the generated asset. These HTTP checks do not prove that client rendering, data or navigation works.
+- **Tested — Default test suite:** outside the sandbox, two existing tests passed and three MongoDB integration tests were skipped. The two passing tests exercise standalone examples, not complete checkout or production payment routes.
+- **Blocked — Visual/browser QA:** the browser access host was unavailable. Desktop, tablet, mobile, screenshots and browser console have not been checked.
+- **Blocked — Database and payment integration QA:** no disposable QA database or test-mode gateway configuration was supplied or used. No production database or real payment was touched.
+- **In Progress — Customer pages and shopping:** catalogue and cart improvements above; product, wishlist, account, checkout, orders, authentication, shipping, refunds and other pages require further implementation and end-to-end review.
+- **In Progress — Admin:** category description, cover path, order and visibility editing were added previously. Other dashboard, inventory, banner, POS and reporting workflows need implementation and QA.
+- **Pending — Security and operations:** full security review, concurrency and idempotency review, verified payment webhooks, notification preferences, monitoring, backup and deployment validation.
+
+The sandboxed `npm.cmd test` failed at startup in `uv_os_get_passwd`; it passed outside the sandbox as described above. To run locally from the project folder: `npm.cmd run build` and `npm.cmd test`. Run integration suites only with a dedicated disposable QA database and their documented opt-in flags.
+
+## Progress checklist — customer, cart and admin continuation
+
+- **Implemented — Account:** profile name/phone editing, password change, account navigation and sign-out of all sessions. Password changes, resets and account sign-out increment a token version checked during authentication. Integration verification against a disposable database is pending.
+- **Implemented — Product discovery:** same-category products and a browser-local recently viewed list with a clear-history control. Uses public product data; browser interaction and database tests remain pending.
+- **Implemented — Cart:** on the cart page, local and server items are merged by product and variant; overlapping copies retain the larger quantity to make repeated sync idempotent. Cart updates, save-for-later and removals attempt to sync. Account cart clearing is attempted after successful order completion. Full synchronization across tabs, accounts, failure recovery and integration testing remain pending.
+- **Implemented — Checkout safeguards:** frame is retained in order and POS validation; an existing pending Razorpay order returns its payment details for retry, and the client does not treat an unverified online payment as completed. Closing the payment window no longer releases stock based on the browser alone. Client-reported failure and cancellation of pending online payments require shop assistance until provider reconciliation is implemented. Payment verification requires a configured secret and validates the HMAC format.
+- **Implemented — Admin interface:** the existing admin sidebar and dashboard are connected to admin routes, sales report download uses bearer authentication, and POS includes frame selection data, search, current inventory refresh and zero shipping on in-store orders. Visual, authorization and transaction integration tests remain pending.
+- **Tested — Build and unit/HTTP checks:** `npm.cmd run build` passed; `npm.cmd test` passed 8 tests with 3 integration tests skipped. New tests exercise actual cart merge/payload logic, HMAC verification, role middleware, and anonymous HTTP rejection. These do not verify real order, payment, stock or MongoDB behavior.
+- **Blocked — End-to-end and visual checks:** no disposable MongoDB QA environment, Razorpay test credentials or browser host was available. Never use the real shop database for the integration tests.
+- **Pending — Production payment and inventory safety:** implement and verify provider-signed webhooks, payment reconciliation, race-safe transitions and stock restoration, crash-safe transactions, duplicate order handling, coupon concurrency and full online/offline inventory tests before processing live payments. Pending online orders may retain reserved stock and need manual provider reconciliation.
+- **Pending — Remaining scope:** comprehensive customer and admin UI, wishlist/account cart synchronization, billing address, complete custom poster workflow, analytics, reporting and audit logs, security review, accessibility/mobile QA and full integration suite.
+
+For local browser QA, start a disposable local MongoDB and use a dedicated QA database; in PowerShell set `$env:MONGODB_URI = 'mongodb://127.0.0.1:27017/panditji_qa'` and `$env:JWT_SECRET` to a new random value of at least 32 characters, then run `npm.cmd run dev` from the project directory and open `http://localhost:5173`. Do not point this test at shop data. Use only Razorpay test credentials for payment QA, and do not seed sample records into a real database.

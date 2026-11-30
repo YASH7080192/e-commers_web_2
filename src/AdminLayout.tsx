@@ -58,6 +58,10 @@ function useAdminAuth() {
   return verified;
 }
 
+async function downloadSalesReport(){
+ try{const token=localStorage.getItem('pjpw_token');const response=await fetch('/api/admin/reports/sales.csv',{headers:token?{Authorization:`Bearer ${token}`}:{}});if(!response.ok)throw new Error('Unable to download sales report');const url=URL.createObjectURL(await response.blob());const a=document.createElement('a');a.href=url;a.download='pandit-ji-sales.csv';a.click();URL.revokeObjectURL(url)}catch{window.alert('The sales report could not be downloaded. Please sign in and try again.')}
+}
+
 function SidebarItem({ to, icon: Icon, label, end, onClick }: { to: string; icon: IconComponent; label: string; end?: boolean; onClick?: () => void }) {
   return <NavLink to={to} end={end} onClick={onClick} className={({ isActive }) => `adminSideItem${isActive ? ' adminSideItemActive' : ''}`}>
     <span className="adminSideIcon"><Icon size={16} strokeWidth={1.8}/></span><span className="adminSideLabel">{label}</span>
@@ -66,9 +70,9 @@ function SidebarItem({ to, icon: Icon, label, end, onClick }: { to: string; icon
 
 function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const navigate = useNavigate();
-  const logout = () => {
-    localStorage.removeItem('pjpw_token');
-    navigate('/admin/login', { replace: true });
+  const logout = async () => {
+    try { await request('/auth/logout',{method:'POST'}); localStorage.removeItem('pjpw_token'); navigate('/admin/login', { replace: true }); }
+    catch { window.alert('Could not sign out securely. Please try again.'); }
   };
   const item = (to: string, icon: IconComponent, label: string, end = false) => <SidebarItem key={to} to={to} icon={icon} label={label} end={end} onClick={onClose}/>;
   return <>
@@ -81,7 +85,7 @@ function AdminSidebar({ open, onClose }: { open: boolean; onClose: () => void })
         <div className="adminSideGroup"><div className="adminSideGroupLabel">SALES</div>{item('/admin/orders', ShoppingBag, 'Orders')}{item('/admin/pos', BarChart3, 'Offline Sale')}{item('/admin/custom-requests', Image, 'Custom Requests')}</div>
         <div className="adminSideGroup"><div className="adminSideGroupLabel">PEOPLE</div>{item('/admin/customers', Users, 'Customers')}{item('/admin/reviews', Star, 'Reviews')}{item('/admin/questions', CircleHelp, 'Questions')}{item('/admin/returns', RotateCcw, 'Returns')}</div>
         <div className="adminSideGroup"><div className="adminSideGroupLabel">MARKETING</div>{item('/admin/coupons', Tags, 'Coupons')}{item('/admin/banners', Megaphone, 'Banners')}</div>
-        <div className="adminSideGroup"><div className="adminSideGroupLabel">SYSTEM</div>{item('/admin/settings', Settings, 'Settings')}<a className="adminSideItem" href="/api/admin/reports/sales.csv"><span className="adminSideIcon"><BarChart3 size={16}/></span><span className="adminSideLabel">Sales CSV</span></a></div>
+        <div className="adminSideGroup"><div className="adminSideGroupLabel">SYSTEM</div>{item('/admin/settings', Settings, 'Settings')}<button type="button" className="adminSideItem" onClick={()=>void downloadSalesReport()}><span className="adminSideIcon"><BarChart3 size={16}/></span><span className="adminSideLabel">Sales CSV</span></button></div>
       </nav>
       <div className="adminSideFooter"><Link to="/" className="adminSideItem" target="_blank"><span className="adminSideIcon"><ShoppingBag size={16}/></span><span className="adminSideLabel">View Store</span><ArrowRight size={14}/></Link><button className="adminSideItem adminSideLogout" onClick={logout}><span className="adminSideIcon"><LogOut size={16}/></span><span className="adminSideLabel">Logout</span></button></div>
     </aside>
@@ -119,7 +123,7 @@ function AdminDashboard() {
         <Link to="/admin/products" className="adminQuickCard"><Package size={18}/>Manage Products</Link><Link to="/admin/products/new" className="adminQuickCard"><Plus size={18}/>Add Product</Link>
         <Link to="/admin/pos" className="adminQuickCard"><BarChart3 size={18}/>Offline Sale</Link><Link to="/admin/custom-requests" className="adminQuickCard"><Image size={18}/>Custom Requests</Link><Link to="/admin/categories" className="adminQuickCard"><FolderOpen size={18}/>Categories</Link>
         <Link to="/admin/customers" className="adminQuickCard"><Users size={18}/>Customers</Link><Link to="/admin/reviews" className="adminQuickCard"><Star size={18}/>Reviews</Link><Link to="/admin/settings" className="adminQuickCard"><Settings size={18}/>Settings</Link>
-        <a href="/api/admin/reports/sales.csv" className="adminQuickCard"><BarChart3 size={18}/>Sales Report</a>
+        <button type="button" onClick={()=>void downloadSalesReport()} className="adminQuickCard"><BarChart3 size={18}/>Sales Report</button>
       </div>
       {data.monthly?.length ? <section className="adminSection"><div className="adminSectionHead"><h2 className="adminSectionTitle">Monthly Revenue</h2></div><div className="adminTable"><table><thead><tr><th>Month</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>{data.monthly.map(month => <tr key={month._id}><td>{month._id}</td><td>{month.orders}</td><td>{money(month.revenue)}</td></tr>)}</tbody></table></div></section> : null}
       {data.orders?.length ? <section className="adminSection"><div className="adminSectionHead"><h2 className="adminSectionTitle">Recent Orders</h2><Link to="/admin/orders" className="adminTextLink">View all <ArrowRight size={13}/></Link></div><div className="adminTable"><table><thead><tr><th>Order #</th><th>Channel</th><th>Status</th><th>Total</th></tr></thead><tbody>{data.orders.map(order => <tr key={order._id}><td><b>{order.orderNumber}</b></td><td><span className="adminTag">{order.channel}</span></td><td><span className="adminTag">{order.status}</span></td><td><b>{money(order.total)}</b></td></tr>)}</tbody></table></div></section> : null}
