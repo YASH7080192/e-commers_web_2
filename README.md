@@ -37,13 +37,13 @@ In Admin → Products, save incomplete records as drafts. Before publishing, ver
 
 Run `npm run diagnose:catalog` to print a read-only summary and the reasons products are excluded from the storefront. It reads `MONGODB_URI` from the configured environment and never changes records. Its output includes product identifiers and public catalogue names/slugs only; it does not print database credentials or customer information. Confirm the selected database is appropriate before running the diagnostic.
 
-For Vercel, configure all three Cloudinary credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`) before uploading product images. Local serverless filesystem uploads are not persistent; the API rejects product uploads on Vercel when Cloudinary is not configured.
+On Vercel, product image uploads use Cloudinary when all three Cloudinary credentials are configured; otherwise they use a separate public MongoDB GridFS bucket. Uploads are limited to 4 MB per image. Existing `/uploads/products/` paths reference local files and must be re-uploaded or migrated before they can work on serverless hosting. No existing product records are changed automatically.
 
 ## Environment and file storage
 
 - `.env.example` documents configuration names; fill actual credentials only in the ignored `.env` file or deployment environment.
 - Product uploads under `uploads/` are ignored. Back them up and deploy them separately if the shop uses local image storage.
-- Customer reference photos and design previews are stored privately outside the repository by default, in the sibling `.panditji-private-custom-requests` directory. `CUSTOM_REQUEST_UPLOAD_DIR` can point to a protected persistent directory. Do not publish or commit these files. Server startup does not automatically delete uploads.
+- On Vercel, new customer reference photos and previews are stored in a separate private MongoDB GridFS bucket and served only through authorized endpoints. Outside Vercel, they remain in the sibling `.panditji-private-custom-requests` directory by default; `CUSTOM_REQUEST_STORAGE=gridfs` opts into database storage and `CUSTOM_REQUEST_UPLOAD_DIR` selects the local directory. Existing local files are not automatically migrated. Keep database access restricted, back up both GridFS buckets and do not publish or commit private files.
 - Cloudinary, Razorpay, SMTP, and WhatsApp integrations are optional. A notification is not reported as sent unless its integration is configured and succeeds.
 
 ## Build and tests

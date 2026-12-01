@@ -1,4 +1,4 @@
-export type ProductImageStorage = 'cloud' | 'local' | 'unavailable';
+export type ProductImageStorage = 'cloud' | 'local' | 'database';
 
 export function getProductImageStorage(env: NodeJS.ProcessEnv = process.env): {
   imageUploadsEnabled: boolean;
@@ -10,6 +10,6 @@ export function getProductImageStorage(env: NodeJS.ProcessEnv = process.env): {
     env.CLOUDINARY_API_SECRET,
   );
   if (cloudConfigured) return { imageUploadsEnabled: true, imageUploadStorage: 'cloud' };
-  if (env.VERCEL) return { imageUploadsEnabled: false, imageUploadStorage: 'unavailable' };
+  if (env.VERCEL) return { imageUploadsEnabled: true, imageUploadStorage: 'database' };
   return { imageUploadsEnabled: true, imageUploadStorage: 'local' };
 }

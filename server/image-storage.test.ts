@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getProductImageStorage } from './image-storage.js';
 
-test('Vercel requires configured Cloudinary for persistent product uploads', () => {
+test('Vercel uses persistent database storage when Cloudinary is unavailable', () => {
   assert.deepEqual(getProductImageStorage({ VERCEL: '1' } as NodeJS.ProcessEnv), {
-    imageUploadsEnabled: false,
-    imageUploadStorage: 'unavailable',
+    imageUploadsEnabled: true,
+    imageUploadStorage: 'database',
   });
   assert.deepEqual(getProductImageStorage({
     VERCEL: '1',

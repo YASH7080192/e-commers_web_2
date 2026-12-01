@@ -27,6 +27,7 @@ const statusClass = (status?: string) => status === 'Published' ? 'published' : 
 export default function AdminProducts() {
   const location = useLocation();
   const [items, setItems] = useState<Product[]>([]);
+  const [diagnostics,setDiagnostics]=useState<{total:number;visible:number;inactive:number;unverified:number;withoutActiveVariants:number;missingImages:number}|null>(null);
   const [categoryOptions, setCategoryOptions] = useState<Category[]>([]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -43,10 +44,11 @@ export default function AdminProducts() {
   const [visibilityFilter, setVisibilityFilter] = useState('');
   const [details, setDetails] = useState<Product | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [imageStorage, setImageStorage] = useState<'cloud' | 'local' | 'unavailable' | 'unknown'>('unknown');
+  const [imageStorage, setImageStorage] = useState<'cloud' | 'local' | 'database' | 'unavailable' | 'unknown'>('unknown');
 
   const load = async () => {
     setError('');
+    void request<typeof diagnostics>('/admin/catalog-diagnostics').then(setDiagnostics).catch(()=>setDiagnostics(null));
     try {
       const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
       if (search.trim()) query.set('search', search.trim());
@@ -60,7 +62,7 @@ export default function AdminProducts() {
   useEffect(() => { void load(); }, [page, pageSize, search, category, activeFilter, visibilityFilter]);
   useEffect(() => {
     request<{ categories: Category[] }>('/categories').then(result => setCategoryOptions(result.categories)).catch(() => setCategoryOptions([]));
-    request<{ imageUploadStorage: 'cloud' | 'local' | 'unavailable' }>('/store-config').then(result => setImageStorage(result.imageUploadStorage)).catch(() => setImageStorage('unknown'));
+    request<{ imageUploadStorage: 'cloud' | 'local' | 'database' | 'unavailable' }>('/store-config').then(result => setImageStorage(result.imageUploadStorage)).catch(() => setImageStorage('unknown'));
   }, []);
 
   const startEdit = (product: Product) => {
@@ -78,9 +80,9 @@ export default function AdminProducts() {
     if (!files?.length) return;
     const picked = Array.from(files);
     const invalidType = picked.find(file => !['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type.toLowerCase()) && !/\.(jpe?g|png|webp)$/i.test(file.name));
-    const tooLarge = picked.find(file => file.size > 8 * 1024 * 1024);
+    const tooLarge = picked.find(file => file.size > 4 * 1024 * 1024);
     if (invalidType) { setError(`${invalidType.name}: choose a JPG, JPEG, PNG or WebP image.`); return; }
-    if (tooLarge) { setError(`${tooLarge.name}: image files must be 8 MB or smaller.`); return; }
+    if (tooLarge) { setError(`${tooLarge.name}: image files must be 4 MB or smaller.`); return; }
     setError('');
     setImageEntries(current => {
       const entries = [...current];
@@ -110,8 +112,8 @@ export default function AdminProducts() {
     const fileUrls = new Map<File, string>();
     setUploading(true);
     try {
-      for (let offset = 0; offset < fileEntries.length; offset += 5) {
-        const batch = fileEntries.slice(offset, offset + 5);
+      for (let offset = 0; offset < fileEntries.length; offset += 1) {
+        const batch = fileEntries.slice(offset, offset + 1);
         const data = new FormData(); batch.forEach(entry => data.append('images', entry.file!));
         const response = await fetch('/api/admin/uploads', { method: 'POST', headers: new Headers(authHeaders()), body: data });
         const result = await response.json();
@@ -184,9 +186,9 @@ export default function AdminProducts() {
 
   return <main className="adminPage">
     <div className="sectionHead"><div><div className="eyebrow">CATALOGUE</div><h1>Products & prices</h1><p>{total} product records · unverified items stay out of the customer storefront.</p></div><Link to="/admin" className="textLink">Dashboard</Link></div>
-    <div className="adminActions"><Link className="btn btn-outline" to="/admin/categories">Categories</Link><Link className="btn btn-outline" to="/admin/reviews">Reviews</Link><Link className="btn btn-outline" to="/admin/settings">Settings</Link><Link className="btn btn-dark" to="/admin/pos">+ Offline sale</Link><button className="btn btn-dark" onClick={startAdd}>+ Add product</button></div>
+    {diagnostics&&<div className="notice" role="status"><b>Storefront: {diagnostics.visible} of {diagnostics.total} products visible.</b> Inactive: {diagnostics.inactive} ? Unverified: {diagnostics.unverified} ? No active variant: {diagnostics.withoutActiveVariants} ? No attached images: {diagnostics.missingImages}. These counts may overlap; review each product before publishing.</div>}<div className="adminActions"><Link className="btn btn-outline" to="/admin/categories">Categories</Link><Link className="btn btn-outline" to="/admin/reviews">Reviews</Link><Link className="btn btn-outline" to="/admin/settings">Settings</Link><Link className="btn btn-dark" to="/admin/pos">+ Offline sale</Link><button className="btn btn-dark" onClick={startAdd}>+ Add product</button></div>
     <div className="notice">
-      {imageStorage === 'cloud'
+      {imageStorage === 'database' ? 'Product images are stored in the database. On Vercel, each image must be 4 MB or smaller.' : imageStorage === 'cloud'
         ? 'Product images are configured for Cloudinary persistent storage. Upload genuine shop photos; the first image is primary.'
         : imageStorage === 'unavailable'
           ? 'Product image uploads are disabled: configure all Cloudinary credentials in the Vercel API environment to store images persistently.'
@@ -219,7 +221,7 @@ export default function AdminProducts() {
         <label>Product name<input value={editing.name} onChange={event => changeField('name', event.target.value)} maxLength={180} required/></label>
         <label>Product description<textarea value={editing.description} onChange={event => changeField('description', event.target.value)} maxLength={5000} rows={4} required/></label>
         <div className="adminFormGrid"><label>Category<select value={editing.category} onChange={event => changeField('category', event.target.value)} required><option value="">Choose category</option>{categoryOptions.map(option => <option key={option._id} value={option.name}>{option.name}</option>)}</select></label><label>Product SKU<input value={editing.sku || ''} onChange={event => changeField('sku', event.target.value)} maxLength={80}/></label></div>
-        <label>Product images <small>JPG/JPEG, PNG or WebP · max 8 MB per image. Reorder images to select the primary image.</small></label>
+        <label>Product images <small>JPG/JPEG, PNG or WebP · max 4 MB per image. Reorder images to select the primary image.</small></label>
         <div className="adminImageGrid">{imageEntries.map((image, index) => <div className="adminImageItem" key={image.id}><ProductImage src={image.src} alt={`${editing.name || 'Product'} image ${index + 1}`} loading="eager"/><strong>{index === 0 ? 'Primary image' : `Image ${index + 1}`}</strong><div><button type="button" className="filter" onClick={() => moveImage(index, -1)} disabled={index === 0}>←</button><button type="button" className="filter" onClick={() => moveImage(index, 1)} disabled={index === imageEntries.length - 1}>→</button><label className="replaceImage filter">Replace<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => addFiles(event.currentTarget.files, image.id)}/></label><button type="button" className="filter" onClick={() => removeImage(image.id)}>Remove</button></div></div>)}</div>
         <label className="uploadDrop">Add multiple images<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => { addFiles(event.currentTarget.files); event.currentTarget.value = ''; }}/><small>{imageEntries.length} image{imageEntries.length === 1 ? '' : 's'} selected · first image is primary</small></label>
         <div className="adminFormGrid"><label>Discount price override ₹ (optional)<input type="number" min="1" value={editing.discountPrice ?? ''} onChange={event => changeField('discountPrice', event.target.value ? Number(event.target.value) : undefined)}/></label><label>Background colour (fallback only)<input type="color" value={editing.bg || '#e8d8bf'} onChange={event => changeField('bg', event.target.value)}/></label></div>

@@ -18,7 +18,7 @@ export default async function handler(req: any, res: any) {
     await connectDatabase();
     return app(req, res);
   } catch (error) {
-    console.error('Serverless API initialization failed:', error);
+    console.error('Serverless API initialization failed:', error instanceof Error ? error.name : 'UnknownError');
     return res.status(503).json({ error: 'Service unavailable. Check database configuration.' });
   }
 }
