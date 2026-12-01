@@ -7,7 +7,8 @@ import { api } from './routes.js';
 import { connectDatabase } from './db.js';
 import { Notification, Order, Product, User } from './models.js';
 
-test('real Mongo COD checkout persists, prices server-side, deduplicates and appears in admin', { skip: process.env.RUN_ORDER_INTEGRATION !== 'true' || !process.env.MONGODB_URI }, async () => {
+const isolatedDb = /^mongodb:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\/pjpw_order_qa_[a-zA-Z0-9_]+(?:\?.*)?$/.test(process.env.MONGODB_URI || '');
+test('real Mongo COD checkout persists, prices server-side, deduplicates and appears in admin', { skip: process.env.RUN_ORDER_INTEGRATION !== 'true' || !isolatedDb }, async () => {
   process.env.JWT_SECRET ||= 'integration-test-secret-that-is-at-least-thirty-two-characters';
   await connectDatabase();
   const suffix = `${Date.now()}-${Math.random().toString(16).slice(2)}`;

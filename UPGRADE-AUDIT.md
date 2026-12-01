@@ -75,3 +75,7 @@ For local browser QA, start a disposable local MongoDB and use a dedicated QA da
 - **Tested — Access:** the official Vercel CLI is available but reported the session logged out. The project remains unlinked and its environment, production database and preview configuration remain unverified.
 - **Tested — Current automated suite:** 16 tests passed, with 4 integration tests skipped by default; the isolated GridFS test above was run separately. Browser QA remains blocked.
 - **Implemented and tested — Sales export:** CSV cells neutralize spreadsheet formula prefixes. The existing authorized admin download delays revoking its temporary URL. CSV escaping was tested independently; download behavior still requires browser QA.
+
+## Safety follow-up — 2 December 2026
+
+- **Implemented and tested — Integration guard:** the order integration test now requires an explicitly enabled, local database named `pjpw_order_qa_*`, matching the isolation safeguards on the product and custom tests. A simulated ordinary local database URI was rejected by the guard and the test skipped without connecting. The fixture-creating integration test itself was not run.

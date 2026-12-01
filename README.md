@@ -61,7 +61,7 @@ RUN_PRODUCT_INTEGRATION=true npm run test:products:integration
 RUN_CUSTOM_INTEGRATION=true npm run test:custom:integration
 ```
 
-Point `MONGODB_URI` at a dedicated QA database before running integration tests. Never use the shop's production database for tests. Verify each integration test's required environment flag in its test file before running it.
+Point `MONGODB_URI` at a dedicated local QA database before running integration tests. The order test requires a local database whose name starts with `pjpw_order_qa_`; the product and custom tests similarly require `pjpw_product_qa_` and `pjpw_custom_qa_`. These tests create temporary test records. Never use a shop database for tests. Verify each integration test's required environment flag in its test file before running it.
 
 ## Delivery boundary
 
