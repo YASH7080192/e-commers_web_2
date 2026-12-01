@@ -79,3 +79,5 @@ For local browser QA, start a disposable local MongoDB and use a dedicated QA da
 ## Safety follow-up — 2 December 2026
 
 - **Implemented and tested — Integration guard:** the order integration test now requires an explicitly enabled, local database named `pjpw_order_qa_*`, matching the isolation safeguards on the product and custom tests. A simulated ordinary local database URI was rejected by the guard and the test skipped without connecting. The fixture-creating integration test itself was not run.
+- **Implemented and tested — Pagination:** catalogue and paginated admin APIs normalize non-finite, fractional and excessive page parameters before MongoDB queries. Unit and mocked public HTTP tests passed, as did the production build. Browser and real database pagination verification remain pending.
+- **Observed — Live status:** the public store configuration now reports database image uploads enabled, while the public product count remains zero. The cause of the empty live catalogue and the deployed commit have not been independently verified through Vercel.
