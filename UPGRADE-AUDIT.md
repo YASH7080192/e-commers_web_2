@@ -67,3 +67,10 @@ For local browser QA, start a disposable local MongoDB and use a dedicated QA da
 - **Blocked — Browser QA:** the browser access host was unavailable; screenshots, responsive layouts, browser console and complete shopping journeys remain unverified.
 - **Pending — Production readiness:** review provider-signed payment webhooks, payment reconciliation, duplicate checkout and stock concurrency, authenticated admin and checkout journeys, genuine product/image migration and deployment preview with a disposable QA database before production use.
 - **Tested — Current changes:** the default suite passed 15 tests with 4 integration tests skipped. The explicitly enabled isolated GridFS/API test passed separately, including public upload, reconnection, private-bucket isolation and admin diagnostics. Full COD/order, product and custom-request database flows remain untested here. The main Vite asset exceeds its chunk-size warning threshold; build success does not validate browser behavior.
+
+## Checkout and access follow-up
+
+- **Implemented — Checkout:** successful COD checkout now clears the saved account cart through the same path as online checkout. The online delivery estimate now uses the subtotal after both coupon and online discounts, matching server calculation.
+- **Implemented and tested — Payment retry:** repeating a valid verification for the same already-paid Razorpay payment succeeds; invalid signatures, mismatched payments and non-pending closed orders are rejected. The test uses mocked records and a test-only HMAC secret; it does not contact Razorpay or create a sale. Gateway reconciliation, webhook handling and live payment verification remain untested.
+- **Tested — Access:** the official Vercel CLI is available but reported the session logged out. The project remains unlinked and its environment, production database and preview configuration remain unverified.
+- **Tested — Current automated suite:** 16 tests passed, with 4 integration tests skipped by default; the isolated GridFS test above was run separately. Browser QA remains blocked.
