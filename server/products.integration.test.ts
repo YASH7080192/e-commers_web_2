@@ -62,7 +62,9 @@ test('admin product management and local multi-image flow in an isolated QA data
     const featuredSort = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}&sort=featured`); const featuredSortData: any = await featuredSort.json(); assert.ok(featuredSortData.products.some((product: any) => product._id === productId), 'featured sorting must not filter out regular published products');
     await Product.updateOne({ _id: productId }, { $set: { 'variants.0.stock': 0 } });
     const soldOutList = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}`); const soldOutData: any = await soldOutList.json(); assert.equal(soldOutData.products.find((product: any) => product._id === productId)?.variants[0].stock, 0, 'published out-of-stock products remain visible');
-    const inStockList = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}&inStock=true`); const inStockData: any = await inStockList.json(); assert.ok(!inStockData.products.some((product: any) => product._id === productId));
+    const inStockList = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}&inStock=true`); const inStockData: any = await inStockList.json(); assert.ok(inStockData.products.some((product: any) => product._id === productId), 'a product remains in stock while another active variant is available');
+    await Product.updateOne({ _id: productId }, { $set: { 'variants.1.stock': 0 } });
+    const allSoldOutList = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}&inStock=true`); const allSoldOutData: any = await allSoldOutList.json(); assert.ok(!allSoldOutData.products.some((product: any) => product._id === productId), 'a product with no in-stock variants is excluded');
     const detail = await fetch(`${base}/products/${slug}`); assert.equal(detail.status, 200); const detailData: any = await detail.json(); assert.deepEqual(detailData.product.images, imagePaths);
 
     const reordered = [imagePaths[1], imagePaths[0]];

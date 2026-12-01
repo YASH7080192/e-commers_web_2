@@ -101,3 +101,8 @@ For local browser QA, start a disposable local MongoDB and use a dedicated QA da
 - **Source control:** the reviewed changes are committed locally. The branch was not pushed, since an automatic production deployment could be triggered.
 - **Production release is blocked:** determine the actual catalogue state through authorized read-only admin or database access, verify genuine product data and storage, and complete isolated payment/order/inventory tests before treating this as production-ready. Existing administrator credentials failed, and the production sensitive database variable cannot be retrieved from Vercel.
 - **Release sequence when blockers are cleared:** verify the final commit and tests; confirm backup and rollback arrangements and the actual production environment without exposing secrets; obtain explicit production deployment approval; deploy; then use read-only live checks for the homepage, catalogue and public images and carefully authorized checks of customer/admin functions. Never use a real payment for verification.
+
+## Isolated integration follow-up
+
+- All four opt-in integrations passed against separate localhost-only QA databases with external payment and notification providers disabled: product/image management, COD checkout and inventory, custom request through order, and public/private image persistence. The product test was corrected to check that a product remains in stock while any active variant has stock, and is excluded when both variants are sold out.
+- The default suite passed 20 tests, with these four opt-in integrations skipped there by design; the production build also passed. These results do not verify real Razorpay test payments or the production database.
