@@ -7,7 +7,7 @@
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:web\"",
     "dev:web": "vite --host 0.0.0.0",
     "dev:server": "tsx watch server/index.ts",
-    "build": "tsc -b && tsc -p tsconfig.server.json && vite build --configLoader runner",
+    "build": "node scripts/build.mjs",
     "start": "node dist-server/server/index.js",
     "seed:admin": "tsx server/seed-admin.ts",
     "seed:catalog": "tsx server/seed-catalog.ts",

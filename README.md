@@ -48,6 +48,8 @@ On Vercel, product image uploads use Cloudinary when all three Cloudinary creden
 
 ## Build and tests
 
+The build command explicitly selects production mode even when a local `.env` sets `NODE_ENV=development`. Development commands retain their own environment.
+
 ```sh
 npm run build
 npm test
