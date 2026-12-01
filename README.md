@@ -31,6 +31,14 @@ Requirements: Node.js 20.19+ (or 22.12+) and npm, plus a MongoDB database (local
 
 The server does not add sample categories or products on startup. `npm run seed:catalog` is an explicit command that inserts starter catalogue data into the configured database; do not run it unless you intentionally want sample records and have checked which database `.env` points to. Never run it against the shop database for this project audit.
 
+### Product publication and catalogue diagnostics
+
+In Admin → Products, save incomplete records as drafts. Before publishing, verify the genuine product photos, active category, variant details, selling prices, and current stock, then choose **Verify & publish**. Products appear in the customer catalogue only when active, inventory-verified, and configured with at least one active variant. Published variants with zero stock remain visible but cannot be purchased.
+
+Run `npm run diagnose:catalog` to print a read-only summary and the reasons products are excluded from the storefront. It reads `MONGODB_URI` from the configured environment and never changes records. Its output includes product identifiers and public catalogue names/slugs only; it does not print database credentials or customer information. Confirm the selected database is appropriate before running the diagnostic.
+
+For Vercel, configure all three Cloudinary credentials (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`) before uploading product images. Local serverless filesystem uploads are not persistent; the API rejects product uploads on Vercel when Cloudinary is not configured.
+
 ## Environment and file storage
 
 - `.env.example` documents configuration names; fill actual credentials only in the ignored `.env` file or deployment environment.

@@ -11,6 +11,7 @@
     "start": "node dist-server/server/index.js",
     "seed:admin": "tsx server/seed-admin.ts",
     "seed:catalog": "tsx server/seed-catalog.ts",
+    "diagnose:catalog": "tsx scripts/catalog-diagnostic.ts",
     "test": "node --import tsx --test",
     "test:integration": "node --import tsx --test server/orders.integration.test.ts",
     "test:products:integration": "node --import tsx --test server/products.integration.test.ts",

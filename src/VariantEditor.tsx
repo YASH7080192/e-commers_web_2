@@ -25,7 +25,7 @@ export default function VariantEditor({ initial, onChange }: { initial: AdminVar
     }
     return { ...row, [key]: value };
   }));
-  return <section className="variantEditor"><div className="variantEditorHead"><div><b>Variants, prices & stock</b><small>Add a separate row for each size, paper, finish or frame combination.</small></div><button type="button" className="filter" onClick={() => update(old => [...old, { size: 'A4', paperQuality: 'Matte 250 GSM', finish: 'Unframed', frame: '', price: 199, stock: 10, sku: '', active: true }])}>+ Add variant</button></div>
+  return <section className="variantEditor"><div className="variantEditorHead"><div><b>Variants, prices & stock</b><small>Add a separate row for each size, paper, finish or frame combination. Enter the real selling price and current stock.</small></div><button type="button" className="filter" onClick={() => update(old => [...old, { size: 'A4', paperQuality: 'Matte 250 GSM', finish: 'Unframed', frame: '', price: 0, stock: 0, sku: '', active: true }])}>+ Add variant</button></div>
     {!rows.length && <div className="notice">Add at least one variant before saving.</div>}
     {rows.map((variant, index) => <div className="variantRow variantAdminRow" key={variant._id || index}>
       <label>Size<input value={variant.size} placeholder="A4 / A3 / custom" onChange={event => change(index, 'size', event.target.value)} required/></label>

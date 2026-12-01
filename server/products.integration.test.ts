@@ -57,7 +57,12 @@ test('admin product management and local multi-image flow in an isolated QA data
 
     const categoryList = await fetch(`${base}/admin/products?category=${encodeURIComponent('QA TEST ONLY')}&active=true&page=1&pageSize=1`, { headers });
     assert.equal(categoryList.status, 200); const categoryData: any = await categoryList.json(); assert.equal(categoryData.pagination.total, 1); assert.equal(categoryData.products[0]._id, productId);
+    assert.equal(categoryData.products[0].catalogStatus.status, 'Published');
     const search = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}`); assert.equal(search.status, 200); const searchData: any = await search.json(); assert.ok(searchData.products.some((product: any) => product._id === productId));
+    const featuredSort = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}&sort=featured`); const featuredSortData: any = await featuredSort.json(); assert.ok(featuredSortData.products.some((product: any) => product._id === productId), 'featured sorting must not filter out regular published products');
+    await Product.updateOne({ _id: productId }, { $set: { 'variants.0.stock': 0 } });
+    const soldOutList = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}`); const soldOutData: any = await soldOutList.json(); assert.equal(soldOutData.products.find((product: any) => product._id === productId)?.variants[0].stock, 0, 'published out-of-stock products remain visible');
+    const inStockList = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}&inStock=true`); const inStockData: any = await inStockList.json(); assert.ok(!inStockData.products.some((product: any) => product._id === productId));
     const detail = await fetch(`${base}/products/${slug}`); assert.equal(detail.status, 200); const detailData: any = await detail.json(); assert.deepEqual(detailData.product.images, imagePaths);
 
     const reordered = [imagePaths[1], imagePaths[0]];

@@ -10,17 +10,19 @@ type Product = {
   inventoryVerified?: boolean; sku?: string; discountPrice?: number; quote?: string;
   bg?: string; tag?: string; seoTitle?: string; seoDescription?: string;
   customSizeEnabled?: boolean;
+  catalogStatus?: { status: string; visible: boolean; reasons: string[]; missingImages: boolean };
 };
 type Category = { _id: string; name: string; slug: string };
 type ImageEntry = { id: string; src: string; file?: File };
 type PageData = { products: Product[]; pagination: { page: number; pages: number; total: number } };
 const emptyProduct = (): Product => ({
   _id: '', name: '', slug: '', description: '', category: '', images: [],
-  variants: [{ size: 'A4', paperQuality: 'Matte 250 GSM', finish: 'Unframed', frame: '', price: 299, originalPrice: undefined, stock: 10, sku: '', active: true }],
+  variants: [{ size: 'A4', paperQuality: 'Matte 250 GSM', finish: 'Unframed', frame: '', price: 0, originalPrice: undefined, stock: 0, sku: '', active: true }],
   featured: false, active: false, inventoryVerified: false,
 });
 const money = (value: number) => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const freshImages = (images: string[] = []): ImageEntry[] => images.map((src, index) => ({ id: `${Date.now()}-${index}-${Math.random()}`, src }));
+const statusClass = (status?: string) => status === 'Published' ? 'published' : status === 'Out of stock' ? 'outOfStock' : 'blocked';
 
 export default function AdminProducts() {
   const location = useLocation();
@@ -41,6 +43,7 @@ export default function AdminProducts() {
   const [visibilityFilter, setVisibilityFilter] = useState('');
   const [details, setDetails] = useState<Product | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [imageStorage, setImageStorage] = useState<'cloud' | 'local' | 'unavailable' | 'unknown'>('unknown');
 
   const load = async () => {
     setError('');
@@ -55,7 +58,10 @@ export default function AdminProducts() {
     } catch (err) { setError(err instanceof Error ? err.message : 'Products could not be loaded.'); }
   };
   useEffect(() => { void load(); }, [page, pageSize, search, category, activeFilter, visibilityFilter]);
-  useEffect(() => { request<{ categories: Category[] }>('/categories').then(result => setCategoryOptions(result.categories)).catch(() => setCategoryOptions([])); }, []);
+  useEffect(() => {
+    request<{ categories: Category[] }>('/categories').then(result => setCategoryOptions(result.categories)).catch(() => setCategoryOptions([]));
+    request<{ imageUploadStorage: 'cloud' | 'local' | 'unavailable' }>('/store-config').then(result => setImageStorage(result.imageUploadStorage)).catch(() => setImageStorage('unknown'));
+  }, []);
 
   const startEdit = (product: Product) => {
     setError(''); setSuccess(''); setEditing({ ...product, variants: (product.variants || []).map(variant => ({ active: true, ...variant })) });
@@ -116,11 +122,11 @@ export default function AdminProducts() {
     } finally { setUploading(false); }
   };
 
-  const save = async (event?: FormEvent<HTMLFormElement>, publishMode?: boolean) => {
+  const save = async (event?: FormEvent<HTMLFormElement>, mode: 'draft' | 'publish' | 'preserve' = 'preserve') => {
     if (event) event.preventDefault();
     if (!editing) return;
     setError('');
-    const shouldPublish = publishMode !== undefined ? publishMode : Boolean(editing.active && editing.inventoryVerified);
+    const shouldPublish = mode === 'publish' || (mode === 'preserve' && Boolean(editing.active && editing.inventoryVerified));
     if (!editing.name.trim()) { setError('Product name is required.'); return; }
     if (!editing.description.trim()) { setError('Product description is required.'); return; }
     if (!editing.category) { setError('Please select a product category.'); return; }
@@ -140,8 +146,11 @@ export default function AdminProducts() {
     if (new Set(enteredSkus).size !== enteredSkus.length) {
       setError('Product SKU and variant SKUs must be unique.'); return;
     }
-    if (shouldPublish && !editing.variants.some(variant => variant.active !== false && variant.stock > 0)) {
-      setError('To publish to the customer storefront, at least one active variant needs available stock > 0.'); return;
+    if (shouldPublish && !imageEntries.length) {
+      setError('Add at least one genuine product photo before publishing.'); return;
+    }
+    if (shouldPublish && !editing.variants.some(variant => variant.active !== false)) {
+      setError('Activate at least one size, paper, finish, or frame variant before publishing.'); return;
     }
     setSaving(true);
     try {
@@ -150,12 +159,12 @@ export default function AdminProducts() {
         ...editing,
         images,
         variants: editing.variants,
-        active: shouldPublish ? true : editing.active,
-        inventoryVerified: shouldPublish
+        active: mode === 'draft' ? false : mode === 'publish' ? true : editing.active,
+        inventoryVerified: mode === 'draft' ? false : mode === 'publish' ? true : editing.inventoryVerified
       };
       await request(editing._id ? `/admin/products/${editing._id}` : '/admin/products', { method: editing._id ? 'PUT' : 'POST', body: JSON.stringify(body) });
       closeEdit();
-      setSuccess(shouldPublish ? 'Product saved and published to the customer storefront!' : 'Product saved as a draft.');
+      setSuccess(shouldPublish ? 'Product saved and published to the customer storefront!' : mode === 'draft' ? 'Product saved as a draft and hidden from customers.' : 'Product changes saved.');
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Product could not be saved.');
@@ -176,7 +185,16 @@ export default function AdminProducts() {
   return <main className="adminPage">
     <div className="sectionHead"><div><div className="eyebrow">CATALOGUE</div><h1>Products & prices</h1><p>{total} product records · unverified items stay out of the customer storefront.</p></div><Link to="/admin" className="textLink">Dashboard</Link></div>
     <div className="adminActions"><Link className="btn btn-outline" to="/admin/categories">Categories</Link><Link className="btn btn-outline" to="/admin/reviews">Reviews</Link><Link className="btn btn-outline" to="/admin/settings">Settings</Link><Link className="btn btn-dark" to="/admin/pos">+ Offline sale</Link><button className="btn btn-dark" onClick={startAdd}>+ Add product</button></div>
-    <div className="notice">Product photos upload to secure local storage by default; configured Cloudinary credentials are reused when present. Use actual shop photos, prices and stock. Images can be reordered below; the first image is primary.</div>
+    <div className="notice">
+      {imageStorage === 'cloud'
+        ? 'Product images are configured for Cloudinary persistent storage. Upload genuine shop photos; the first image is primary.'
+        : imageStorage === 'unavailable'
+          ? 'Product image uploads are disabled: configure all Cloudinary credentials in the Vercel API environment to store images persistently.'
+        : imageStorage === 'local'
+          ? 'Images currently use local storage. Vercel serverless storage is temporary; configure Cloudinary before uploading production product photos.'
+          : 'Image storage configuration could not be checked. On Vercel, configure Cloudinary before uploading product photos.'}
+      {' '}Use verified shop prices and stock; images can be reordered below.
+    </div>
     {!localStorage.getItem('pjpw_token') && (
       <div className="notice" style={{ background: '#fffbeb', border: '1px solid #fde68a', color: '#92400e', fontWeight: 600, padding: '12px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span>⚠️ You are not signed in as an administrator. Please sign in to create or edit products.</span>
@@ -188,12 +206,12 @@ export default function AdminProducts() {
     <div className="orderFilters productFilters"><label>Search products<input value={search} onChange={event => { setSearch(event.target.value); setPage(1); }} placeholder="Name, category or SKU"/></label><label>Category<select value={category} onChange={event => { setCategory(event.target.value); setPage(1); }}><option value="">All categories</option>{categoryOptions.map(option => <option key={option._id} value={option.name}>{option.name}</option>)}</select></label><label>Status<select value={activeFilter} onChange={event => { setActiveFilter(event.target.value); setPage(1); }}><option value="">All statuses</option><option value="true">Active</option><option value="false">Inactive / archived</option></select></label><label>Storefront<select value={visibilityFilter} onChange={event => { setVisibilityFilter(event.target.value); setPage(1); }}><option value="">Published and drafts</option><option value="true">Published</option><option value="false">Draft / hidden</option></select></label></div>
     <div className="adminTable">{items.length ? items.map(product => <article className="adminProduct" key={product._id}>
       <ProductImage className="adminListImage" src={product.images?.[0]} alt={`${product.name} primary image`}/>
-      <div className="adminProductSummary"><b>{product.name}</b><small>{product.category} · {product.active ? 'Active' : 'Archived'} · {product.inventoryVerified ? 'Verified for storefront' : 'Unverified / draft'}</small><small>{product.variants.map(variant => `${variant.size}${variant.frame ? ` ${variant.frame}` : ''} ${money(variant.price)} · ${variant.stock} in stock${variant.active === false ? ' · inactive' : ''}`).join(' / ')}</small></div>
+      <div className="adminProductSummary"><b>{product.name}</b><span className={`catalogStatus ${statusClass(product.catalogStatus?.status)}`}>{product.catalogStatus?.status || 'Status unavailable'}</span><small>{product.catalogStatus?.reasons.join(' ') || (product.catalogStatus?.missingImages ? 'Product images are missing.' : 'Visible in customer catalogue.')}</small>{product.catalogStatus?.missingImages&&product.catalogStatus.visible&&<small className="catalogStatusWarning">Images are missing; listing may show without product photography.</small>}<small>{product.variants.map(variant => `${variant.size}${variant.frame ? ` ${variant.frame}` : ''} ${money(variant.price)} · ${variant.stock} in stock${variant.active === false ? ' · inactive' : ''}`).join(' / ')}</small></div>
       <div className="adminProductActions"><button className="filter" onClick={() => setDetails(product)}>View details</button><button className="filter" onClick={() => startEdit(product)}>Edit</button><button className="filter" onClick={() => void archive(product)}>{product.active ? 'Archive' : 'Restore'}</button></div>
     </article>) : <div className="adminEmpty"><h2>No products match these filters</h2><p>Try another search, category or status.</p></div>}</div>
     <div className="adminActions pagination"><button className="filter" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button><span>Page {page} of {pages}</span><select aria-label="Products per page" value={pageSize} onChange={event => { setPageSize(Number(event.target.value)); setPage(1); }}><option value={10}>10 / page</option><option value={20}>20 / page</option><option value={50}>50 / page</option></select><button className="filter" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>
 
-    {details && <div className="scrim" onMouseDown={event => { if (event.target === event.currentTarget) setDetails(null); }}><section className="adminEditor"><div className="drawerHead"><h2>{details.name}</h2><button className="iconBtn" onClick={() => setDetails(null)} aria-label="Close details">×</button></div><p>{details.description}</p><p><b>Category:</b> {details.category} · <b>SKU:</b> {details.sku || 'Not set'}</p><p><b>Storefront:</b> {details.active && details.inventoryVerified ? 'Published' : details.active ? 'Active, awaiting genuine inventory verification' : 'Archived'}</p><div className="adminImageGrid">{details.images.map((src, index) => <div key={`${src}-${index}`}><ProductImage src={src} alt={`${details.name} image ${index + 1}`}/><small>{index === 0 ? 'Primary image' : `Image ${index + 1}`}</small></div>)}</div><h3>Variants</h3>{details.variants.map((variant,index)=><p key={variant._id || index}>{variant.size} · {variant.paperQuality} · {variant.finish}{variant.frame ? ` · ${variant.frame}` : ''} · {money(variant.price)}{variant.originalPrice ? ` (MRP ${money(variant.originalPrice)})` : ''} · stock {variant.stock} · {variant.sku || 'No SKU'}</p>)}{details.seoTitle && <p><b>SEO title:</b> {details.seoTitle}</p>}{details.seoDescription && <p><b>SEO description:</b> {details.seoDescription}</p>}</section></div>}
+    {details && <div className="scrim" onMouseDown={event => { if (event.target === event.currentTarget) setDetails(null); }}><section className="adminEditor"><div className="drawerHead"><h2>{details.name}</h2><button className="iconBtn" onClick={() => setDetails(null)} aria-label="Close details">×</button></div><p>{details.description}</p><p><b>Category:</b> {details.category} · <b>SKU:</b> {details.sku || 'Not set'}</p><p><b>Storefront status:</b> <span className={`catalogStatus ${statusClass(details.catalogStatus?.status)}`}>{details.catalogStatus?.status || 'Status unavailable'}</span></p>{details.catalogStatus?.reasons.map(reason=><p role="status" key={reason}>{reason}</p>)}{details.catalogStatus?.missingImages&&<p className="catalogStatusWarning">No product images are attached.</p>}<div className="adminImageGrid">{details.images.map((src, index) => <div key={`${src}-${index}`}><ProductImage src={src} alt={`${details.name} image ${index + 1}`}/><small>{index === 0 ? 'Primary image' : `Image ${index + 1}`}</small></div>)}</div><h3>Variants</h3>{details.variants.map((variant,index)=><p key={variant._id || index}>{variant.size} · {variant.paperQuality} · {variant.finish}{variant.frame ? ` · ${variant.frame}` : ''} · {money(variant.price)}{variant.originalPrice ? ` (MRP ${money(variant.originalPrice)})` : ''} · stock {variant.stock} · {variant.sku || 'No SKU'}</p>)}{details.seoTitle && <p><b>SEO title:</b> {details.seoTitle}</p>}{details.seoDescription && <p><b>SEO description:</b> {details.seoDescription}</p>}</section></div>}
 
     {editing && <div className="scrim" onMouseDown={event => { if (event.target === event.currentTarget) closeEdit(); }}><section className="adminEditor adminProductEditor"><div className="drawerHead"><div><div className="eyebrow">{editing._id ? 'EDIT PRODUCT' : 'NEW PRODUCT'}</div><h2>{editing._id ? editing.name : 'Add product'}</h2></div><button className="iconBtn" onClick={closeEdit} aria-label="Close product form">×</button></div>
       <form onSubmit={save} noValidate>
@@ -209,10 +227,7 @@ export default function AdminProducts() {
         <label>Poster quote (optional)<input value={editing.quote || ''} onChange={event => changeField('quote', event.target.value)}/></label><label>Tag (optional)<input value={editing.tag || ''} onChange={event => changeField('tag', event.target.value)}/></label>
         <label>SEO title<input value={editing.seoTitle || ''} onChange={event => changeField('seoTitle', event.target.value)} maxLength={180}/></label><label>SEO description<textarea value={editing.seoDescription || ''} onChange={event => changeField('seoDescription', event.target.value)} maxLength={320} rows={2}/></label>
         <label className="checkLabel"><input type="checkbox" checked={editing.featured} onChange={event => changeField('featured', event.target.checked)}/> Featured product</label>
-        <label className="checkLabel"><input type="checkbox" checked={editing.active} onChange={event => changeField('active', event.target.checked)}/> Active status (keep unchecked to archive)</label>
-        <label className="checkLabel"><input type="checkbox" checked={Boolean(editing.inventoryVerified)} onChange={event => { const verified = event.target.checked; setEditing(current => current ? { ...current, inventoryVerified: verified, ...(verified ? { active: true } : {}) } : current); }}/> Publish to customer storefront</label>
-        {!editing.inventoryVerified && <small className="muted">Tip: Products saved as draft stay hidden from customers. To display on the storefront, click "Save & Publish".</small>}
-        {editing.inventoryVerified && <small className="muted">This product will be published live to the customer storefront.</small>}
+        <div className="publicationChecklist"><b>Before publishing</b><span>Confirm the photos, category, product details, selling prices and actual stock. Publishing sets the product active and marks inventory verified.</span></div>
         {error && <div role="alert" className="notice errorNotice" style={{ color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', padding: '12px 16px', borderRadius: '6px', fontWeight: 600, marginTop: '12px' }}>
           <div>⚠️ {error}</div>
           {error.toLowerCase().includes('sign in') && (
@@ -223,13 +238,10 @@ export default function AdminProducts() {
             </div>
           )}
         </div>}
-        <div className="adminActions" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px' }}>
-          <button type="button" className="btn btn-outline" disabled={saving || uploading} onClick={() => void save(undefined, false)}>
-            {saving ? 'Saving…' : 'Save as Draft'}
-          </button>
-          <button type="button" className="btn btn-dark" disabled={saving || uploading} onClick={() => void save(undefined, true)}>
-            {saving || uploading ? 'Saving…' : editing._id ? 'Save & Publish to Storefront' : 'Create & Publish to Storefront'}
-          </button>
+        <div className={`productSaveActions ${editing._id ? 'editing' : ''}`}>
+          {editing._id&&<button type="button" className="btn btn-outline" disabled={saving || uploading} onClick={() => void save(undefined, 'preserve')}>{saving||uploading?'Saving…':'Save changes'}</button>}
+          <button type="button" className="btn btn-outline" disabled={saving || uploading} onClick={() => void save(undefined, 'draft')}>{saving||uploading?'Saving…':'Save as draft'}</button>
+          <button type="button" className="btn btn-dark" disabled={saving || uploading} onClick={() => void save(undefined, 'publish')}>{saving||uploading?'Saving…':editing._id?'Verify & publish':'Create & publish'}</button>
         </div>
       </form>
     </section></div>}
