@@ -59,7 +59,7 @@ function useAdminAuth() {
 }
 
 async function downloadSalesReport(){
- try{const token=localStorage.getItem('pjpw_token');const response=await fetch('/api/admin/reports/sales.csv',{headers:token?{Authorization:`Bearer ${token}`}:{}});if(!response.ok)throw new Error('Unable to download sales report');const url=URL.createObjectURL(await response.blob());const a=document.createElement('a');a.href=url;a.download='pandit-ji-sales.csv';a.click();URL.revokeObjectURL(url)}catch{window.alert('The sales report could not be downloaded. Please sign in and try again.')}
+ try{const token=localStorage.getItem('pjpw_token');const response=await fetch('/api/admin/reports/sales.csv',{headers:token?{Authorization:`Bearer ${token}`}:{}});if(!response.ok)throw new Error('Unable to download sales report');const url=URL.createObjectURL(await response.blob());const a=document.createElement('a');a.href=url;a.download='pandit-ji-sales.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{window.alert('The sales report could not be downloaded. Please sign in and try again.')}
 }
 
 function SidebarItem({ to, icon: Icon, label, end, onClick }: { to: string; icon: IconComponent; label: string; end?: boolean; onClick?: () => void }) {
