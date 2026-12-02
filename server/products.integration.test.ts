@@ -46,14 +46,14 @@ test('admin product management and local multi-image flow in an isolated QA data
 
     const create = await fetch(`${base}/admin/products`, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({
       name: `QA ONLY IMAGE FIXTURE ${suffix}`, slug, description: 'Temporary isolated product workflow test fixture.', category: 'QA TEST ONLY', sku: `QA-${suffix}`,
-      images: imagePaths, active: true, inventoryVerified: true,
+      images: imagePaths, active: true, inventoryVerified: true, discountPrice: 10,
       variants: [
         { size: 'A4', paperQuality: 'Matte 250 GSM', finish: 'Unframed', frame: '', price: 249, originalPrice: 499, stock: 12, sku: `QA-A4-${suffix}`, active: true },
         { size: 'A3', paperQuality: 'Glossy 300 GSM', finish: 'Framed', frame: 'Black', price: 699, originalPrice: 799, stock: 3, sku: `QA-A3-${suffix}`, active: true },
       ], seoTitle: 'QA only', seoDescription: 'Temporary isolated QA fixture',
     }) });
     assert.equal(create.status, 201); const created: any = await create.json(); productId = created.product._id;
-    assert.equal(created.product.images[0], imagePaths[0]); assert.equal(created.product.variants.length, 2);
+    assert.equal(created.product.images[0], imagePaths[0]); assert.equal(created.product.variants.length, 2); assert.equal(created.product.discountPrice, 10);
 
     const categoryList = await fetch(`${base}/admin/products?category=${encodeURIComponent('QA TEST ONLY')}&active=true&page=1&pageSize=1`, { headers });
     assert.equal(categoryList.status, 200); const categoryData: any = await categoryList.json(); assert.equal(categoryData.pagination.total, 1); assert.equal(categoryData.products[0]._id, productId);
@@ -69,15 +69,15 @@ test('admin product management and local multi-image flow in an isolated QA data
 
     const reordered = [imagePaths[1], imagePaths[0]];
     const update = await fetch(`${base}/admin/products/${productId}`, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify({
-      description: 'Updated QA fixture details.', images: reordered,
+      description: 'Updated QA fixture details.', images: reordered, discountPrice: null,
       variants: [
         { ...created.product.variants[0], price: 279, originalPrice: 499, stock: 9 },
         { ...created.product.variants[1], price: 749, stock: 2 },
         { size: 'A2', paperQuality: 'Matte 250 GSM', finish: 'Unframed', frame: '', price: 399, stock: 5, sku: `QA-A2-${suffix}`, active: true },
       ], seoTitle: 'QA updated title',
     }) });
-    assert.equal(update.status, 200); const updated: any = await update.json(); assert.deepEqual(updated.product.images, reordered); assert.equal(updated.product.variants[0].price, 279); assert.equal(updated.product.variants[0].stock, 9); assert.equal(updated.product.variants.length, 3); assert.equal(updated.product.active, true); assert.equal(updated.product.inventoryVerified, true);
-    const updatedDetail = await fetch(`${base}/products/${slug}`); assert.equal(updatedDetail.status, 200, JSON.stringify(await updatedDetail.clone().json())); const updatedData: any = await updatedDetail.json(); assert.equal(updatedData.product.description, 'Updated QA fixture details.'); assert.equal(updatedData.product.images[0], imagePaths[1]);
+    assert.equal(update.status, 200); const updated: any = await update.json(); assert.deepEqual(updated.product.images, reordered); assert.equal(updated.product.discountPrice, null, 'clearing the discount must remove the price override'); assert.equal(updated.product.variants[0].price, 279); assert.equal(updated.product.variants[0].stock, 9); assert.equal(updated.product.variants.length, 3); assert.equal(updated.product.active, true); assert.equal(updated.product.inventoryVerified, true);
+    const updatedDetail = await fetch(`${base}/products/${slug}`); assert.equal(updatedDetail.status, 200, JSON.stringify(await updatedDetail.clone().json())); const updatedData: any = await updatedDetail.json(); assert.equal(updatedData.product.discountPrice, null); assert.equal(updatedData.product.description, 'Updated QA fixture details.'); assert.equal(updatedData.product.images[0], imagePaths[1]);
 
     const archived = await fetch(`${base}/admin/products/${productId}`, { method: 'DELETE', headers }); assert.equal(archived.status, 200);
     const hidden = await fetch(`${base}/products?search=${encodeURIComponent('QA ONLY IMAGE FIXTURE')}`); const hiddenData: any = await hidden.json(); assert.ok(!hiddenData.products.some((product: any) => product._id === productId));

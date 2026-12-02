@@ -7,7 +7,7 @@ import VariantEditor, { type AdminVariant } from './VariantEditor';
 type Product = {
   _id: string; name: string; slug: string; description: string; category: string;
   images: string[]; variants: AdminVariant[]; featured: boolean; active: boolean;
-  inventoryVerified?: boolean; sku?: string; discountPrice?: number; quote?: string;
+  inventoryVerified?: boolean; sku?: string; discountPrice?: number | null; quote?: string;
   bg?: string; tag?: string; seoTitle?: string; seoDescription?: string;
   customSizeEnabled?: boolean;
   catalogStatus?: { status: string; visible: boolean; reasons: string[]; missingImages: boolean };
@@ -159,6 +159,9 @@ export default function AdminProducts() {
       const images = await uploadSelectedFiles(imageEntries);
       const body = {
         ...editing,
+        // Send an explicit null when cleared: JSON.stringify omits undefined,
+        // which otherwise leaves an old price override active on the server.
+        discountPrice: editing.discountPrice ?? null,
         images,
         variants: editing.variants,
         active: mode === 'draft' ? false : mode === 'publish' ? true : editing.active,
@@ -224,7 +227,7 @@ export default function AdminProducts() {
         <label>Product images <small>JPG/JPEG, PNG or WebP · max 4 MB per image. Reorder images to select the primary image.</small></label>
         <div className="adminImageGrid">{imageEntries.map((image, index) => <div className="adminImageItem" key={image.id}><ProductImage src={image.src} alt={`${editing.name || 'Product'} image ${index + 1}`} loading="eager"/><strong>{index === 0 ? 'Primary image' : `Image ${index + 1}`}</strong><div><button type="button" className="filter" onClick={() => moveImage(index, -1)} disabled={index === 0}>←</button><button type="button" className="filter" onClick={() => moveImage(index, 1)} disabled={index === imageEntries.length - 1}>→</button><label className="replaceImage filter">Replace<input type="file" accept="image/jpeg,image/png,image/webp" onChange={event => addFiles(event.currentTarget.files, image.id)}/></label><button type="button" className="filter" onClick={() => removeImage(image.id)}>Remove</button></div></div>)}</div>
         <label className="uploadDrop">Add multiple images<input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={event => { addFiles(event.currentTarget.files); event.currentTarget.value = ''; }}/><small>{imageEntries.length} image{imageEntries.length === 1 ? '' : 's'} selected · first image is primary</small></label>
-        <div className="adminFormGrid"><label>Discount price override ₹ (optional)<input type="number" min="1" value={editing.discountPrice ?? ''} onChange={event => changeField('discountPrice', event.target.value ? Number(event.target.value) : undefined)}/></label><label>Background colour (fallback only)<input type="color" value={editing.bg || '#e8d8bf'} onChange={event => changeField('bg', event.target.value)}/></label></div>
+        <div className="adminFormGrid"><label>Discount selling price in ₹ (optional)<input type="number" min="1" value={editing.discountPrice ?? ''} onChange={event => changeField('discountPrice', event.target.value ? Number(event.target.value) : null)}/><small>This is a selling price in rupees, not a percentage. When lower than a variant price, customers pay this amount. Clear it to use variant prices.</small></label><label>Background colour (fallback only)<input type="color" value={editing.bg || '#e8d8bf'} onChange={event => changeField('bg', event.target.value)}/></label></div>
         <VariantEditor key={editing._id || 'new'} initial={editing.variants} onChange={variants => changeField('variants', variants)}/>
         <label>Poster quote (optional)<input value={editing.quote || ''} onChange={event => changeField('quote', event.target.value)}/></label><label>Tag (optional)<input value={editing.tag || ''} onChange={event => changeField('tag', event.target.value)}/></label>
         <label>SEO title<input value={editing.seoTitle || ''} onChange={event => changeField('seoTitle', event.target.value)} maxLength={180}/></label><label>SEO description<textarea value={editing.seoDescription || ''} onChange={event => changeField('seoDescription', event.target.value)} maxLength={320} rows={2}/></label>
