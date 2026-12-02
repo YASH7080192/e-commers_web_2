@@ -9,6 +9,7 @@ coverage/
 uploads/
 !.gitkeep
 .panditji-private-custom-requests/
+.panditji-private-product-artwork/
 private-uploads/
 qa-screenshots/
 *.log

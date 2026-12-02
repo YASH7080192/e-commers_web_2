@@ -2,6 +2,7 @@
   "name": "pandit-ji-poster-wali",
   "version": "1.0.0",
   "private": true,
+  "engines": { "node": ">=22.12.0" },
   "type": "module",
   "scripts": {
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:web\"",
@@ -26,6 +27,7 @@
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
     "helmet": "^8.1.0",
+    "image-size": "^2.3.0",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.468.0",
     "mongoose": "^8.19.1",

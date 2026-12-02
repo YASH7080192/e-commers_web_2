@@ -20,7 +20,7 @@ Some customer and operational flows remain incomplete. See the delivery boundary
 
 ## Local setup
 
-Requirements: Node.js 20.19+ (or 22.12+) and npm, plus a MongoDB database (local or Atlas).
+Requirements: Node.js 22.12+ and npm, plus a MongoDB database (local or Atlas). The private-artwork image validator requires Node.js 22 or newer.
 
 1. Clone the repository and enter its folder.
 2. Copy `.env.example` to `.env` and set `MONGODB_URI`, a random `JWT_SECRET` (32+ characters), `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD`. Keep `.env` private; it is ignored by Git.

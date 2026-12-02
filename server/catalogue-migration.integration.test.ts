@@ -25,13 +25,17 @@ test('catalogue migration is dry-run by default and only withdraws its QA drafts
     const applied=await run(process.execPath,['scripts/catalogue-migration.mjs','--manifest',file,'--apply','--confirm-sha256',hash],{env});
     assert.equal(JSON.parse(applied.stdout).inserted,1);
     const draft=await products.findOne({'migration.id':id});assert.equal(draft?.active,false);assert.equal(draft?.inventoryVerified,false);
+    const repeated=await run(process.execPath,['scripts/catalogue-migration.mjs','--manifest',file,'--apply','--confirm-sha256',hash],{env});
+    assert.equal(JSON.parse(repeated.stdout).inserted,0);assert.equal(JSON.parse(repeated.stdout).alreadyStaged,1);
+    await client.db().collection('catalogue_migration_locks').insertOne({_id:'catalogue' as any,owner:id});
     await assert.rejects(run(process.execPath,['scripts/catalogue-migration.mjs','--manifest',file,'--apply','--confirm-sha256',hash],{env}));
+    await client.db().collection('catalogue_migration_locks').deleteOne({_id:'catalogue' as any,owner:id});
     await products.insertOne({name:'QA already active',active:true,inventoryVerified:true,migration:{id,status:'staged'}});
     const withdrawn=await run(process.execPath,['scripts/catalogue-migration.mjs','--withdraw',id,'--confirm-withdraw',id],{env});
     assert.equal(JSON.parse(withdrawn.stdout).withdrawn,1);assert.equal((await products.findOne({'migration.id':id}))?.migration.status,'withdrawn');
     assert.equal((await products.findOne({name:'QA already active','migration.id':id}))?.migration.status,'staged');
     await assert.rejects(run(process.execPath,['scripts/catalogue-migration.mjs','--apply'],{env:{...env,MIGRATION_MONGODB_URI:'mongodb://127.0.0.1:27017/panditji'}}));
   }finally{
-    await products.deleteMany({'migration.id':id});await categories.deleteOne({name:category});await client.close();await unlink(file).catch(()=>{});
+    await products.deleteMany({'migration.id':id});await categories.deleteOne({name:category});await client.db().collection('catalogue_migration_locks').deleteOne({_id:'catalogue' as any,owner:id});await client.close();await unlink(file).catch(()=>{});
   }
 });

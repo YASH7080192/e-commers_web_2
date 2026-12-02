@@ -15,7 +15,9 @@ app.get('/sitemap.xml',sitemapHandler);
 app.get('/robots.txt',(_req,res)=>res.type('text/plain').send(['User-agent: *','Allow: /','Disallow: /admin','Disallow: /api/','Sitemap: '+siteBase+'/sitemap.xml'].join(String.fromCharCode(10))));
 
 app.disable('x-powered-by');
-app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
+// Product images may come from HTTPS image providers. Admin previews use blob
+// URLs; neither setting permits scripts or private artwork to be fetched publicly.
+app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'},contentSecurityPolicy:{directives:{imgSrc:["'self'",'data:','blob:','https:']}}}));
 const configuredOrigins=[...(process.env.CLIENT_URL||'http://localhost:5173,http://localhost:5174').split(','),process.env.VERCEL_PROJECT_PRODUCTION_URL?`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`:'',process.env.VERCEL_URL?`https://${process.env.VERCEL_URL}`:''].map(value=>value.trim()).filter(Boolean);
 app.use(cors({origin:(origin,callback)=>{const localDevelopment=process.env.NODE_ENV!=='production'&&/^http:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+):\d+$/.test(origin||'');if(!origin||configuredOrigins.includes(origin)||localDevelopment)return callback(null,true);return callback(new Error('Origin is not allowed by CORS'))},credentials:true}));
 app.use(express.json({limit:'1mb'}));

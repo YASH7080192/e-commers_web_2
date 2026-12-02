@@ -33,6 +33,10 @@ test('real Mongo COD checkout persists, prices server-side, deduplicates and app
     const login=await fetch(`${base}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:adminEmail,password:'Admin-Password-123'})});assert.equal(login.status,200);const adminSession:any=await login.json();
     const dashboard=await fetch(`${base}/admin/dashboard`,{headers:{Authorization:`Bearer ${adminSession.token}`}});assert.equal(dashboard.status,200);const data:any=await dashboard.json();assert.ok(data.orders.some((order:any)=>order._id===orderId));
     const invalid=await fetch(`${base}/orders`,{method:'POST',headers:{...headers,'Idempotency-Key':`${key}-invalid`},body:JSON.stringify({...requestBody,items:[{...requestBody.items[0],quantity:9}]})});assert.equal(invalid.status,409);
+    const cancelled=await fetch(`${base}/orders/${orderId}/cancel`,{method:'POST',headers});assert.equal(cancelled.status,200);assert.equal((await cancelled.json() as any).order.status,'Cancelled');
+    assert.equal((await Product.findById(productId)).variants[0].stock,8);
+    assert.equal((await fetch(`${base}/orders/${orderId}/cancel`,{method:'POST',headers})).status,409);
+    assert.equal((await Product.findById(productId)).variants[0].stock,8,'repeated cancellation must not restore stock twice');
   } finally {
     await Promise.all([orderId?Notification.deleteMany({order:orderId}):Promise.resolve(),orderId?Order.deleteOne({_id:orderId}):Promise.resolve(),productId?Product.deleteOne({_id:productId}):Promise.resolve(),customerId?User.deleteOne({_id:customerId}):Promise.resolve(),adminId?User.deleteOne({_id:adminId}):Promise.resolve()]);
     await new Promise<void>(resolve=>server.close(()=>resolve())); await mongoose.disconnect();
