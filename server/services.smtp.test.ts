@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';
-import { sendPasswordResetEmail, sendVerificationEmail } from './services.js';
+import { sendOrderConfirmationEmail, sendPasswordResetEmail, sendVerificationEmail } from './services.js';
 
 test('account emails can be delivered to a local SMTP server', async () => {
   const messages: string[] = [];
@@ -40,9 +40,12 @@ test('account emails can be delivered to a local SMTP server', async () => {
     const user = { email: 'customer@example.test', emailVerificationToken: 'qa-verify-token', passwordResetToken: 'qa-reset-token' };
     assert.equal(await sendVerificationEmail(user), true);
     assert.equal(await sendPasswordResetEmail(user), true);
-    assert.equal(messages.length, 2);
+    assert.equal(await sendOrderConfirmationEmail({ customer: {name: 'QA', email: user.email}, orderNumber: 'QA-123', status: 'Pending', paymentMethod: 'cod', paymentStatus: 'pending', total: 299 }), true);
+    assert.equal(messages.length, 3);
     assert.match(messages[0], /Verify your/);
     assert.match(messages[1], /Reset your/);
+    assert.match(messages[2], /QA-123/);
+    assert.match(messages[2], /Cash on delivery/);
   } finally {
     for (const key of keys) {
       if (previous[key] === undefined) delete process.env[key];
