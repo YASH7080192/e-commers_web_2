@@ -461,3 +461,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 @media(min-width:1200px){.catalogResults .catalogGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}}
 @media(min-width:651px) and (max-width:900px){.catalogResults .catalogGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.editorialSection{padding-top:52px}.editorialCategory{min-height:165px}.cardBottom{align-items:start;flex-direction:column}.cardActions{width:100%;justify-content:space-between;gap:4px}.cardDetails{font-size:11px}.addButton,.editorialHome .addButton,.catalogPage .addButton,.printDetail .addButton{min-width:61px;height:36px;padding:0 9px}}
+/* Keep complete artwork visible, including portrait and framed mockups. */
+.productArt>a>img,.productArt>img{object-fit:contain}.printThumbs img{object-fit:contain}.cartThumb img{width:100%;height:100%;object-fit:contain}
+/* Readable, touch-friendly custom order fields and unobstructed product details. */
+.customOrderForm input:not([type="file"]):not([type="checkbox"]){width:100%;min-width:0;min-height:46px;padding:11px 12px;border:1px solid #d7d3cb;background:#fff;color:#201d1a;border-radius:0}.customOrderForm select{min-height:46px}.customOrderForm input::placeholder,.customOrderForm textarea::placeholder{color:#77746e}.customOrderForm input[type="checkbox"]{width:18px;height:18px;accent-color:#24211e}
+@media(max-width:650px){.printBuy{position:static;padding:0;background:transparent}}

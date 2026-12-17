@@ -1,0 +1,24 @@
+﻿# Launch readiness notes
+
+This record is a point-in-time development audit, not approval to launch or change production data.
+
+## Catalogue recovery
+
+The previous read-only Atlas inspection found no documents in `panditji.products`; a matching category ID provided strong, but not direct URI-level, evidence that this is the production database. It is unknown whether records were removed or never migrated. The production API could not be reached during the 17 December 2026 check. See `scratch/PRODUCT-REVIEW.md` for the earlier local record snapshot and `PRODUCT-MIGRATION-PLAN.md` for the migration safety requirements. Prices, stock, authenticity and image rights are not approved. The Hanuman candidate includes an unrelated image and requires further review. Existing local image paths are not deployed as persistent images. Do not migrate the discountPrice values without owner verification: they are rupee selling-price overrides.
+
+## Services and previews
+
+Vercel project inspection on 17 December confirmed the GitHub production source as `YASH7080192/e-commers_web_2`, production branch `main`. The environment variable name listing included MongoDB credentials for both production and preview, and did not list Cloudinary, Razorpay or SMTP variables. Values were not retrieved. A normal preview is therefore not verified isolated and must not be used for fixture-creating tests. Establish a separate preview project or verified preview-only test database, test-mode payment credentials, and restricted storage before creating a functional preview. Never pull the production environment into a QA workspace. Confirm access controls, backups and restore procedures before catalog migration or release.
+
+## QA completed on 17 December 2026
+
+Six explicitly opted-in MongoDB integration tests passed against isolated localhost QA databases: COD order, products, custom requests, private images, private product artwork and catalogue migration. The default suite previously passed 24 tests with these six skipped; those six were then run separately. An isolated browser journey passed registration, search, variants, authenticated wishlist, cart, COD checkout, stock decrement, admin status updates, tracking and private artwork upload. Screenshots in `scratch/launch-visual/` contain synthetic QA data and are not production catalogue examples. No real payment or production record was changed.
+
+## Before production release
+
+1. Verify the active production database and any available backup in read-only mode, and test restoration in isolation.
+2. Obtain owner approval of genuine products, artwork rights, print-ready originals, prices, stock, category assignments and discounts. Keep Hanuman on hold until its authenticity is confirmed.
+3. Review and implement an independently audited production migration approach; the existing utility intentionally refuses production writes. Obtain explicit permission before any insertion or publishing.
+4. Configure and verify authorized persistent image storage, payment test mode and notification delivery. Test actual provider flows with test credentials only.
+5. Verify a fully isolated staging preview, run the complete customer and admin journey, and validate desktop/mobile layouts and accessibility.
+6. Review the final changes and deployment/rollback plan, then obtain explicit production deployment approval. Verify the deployed site and public API without placing a real order.
