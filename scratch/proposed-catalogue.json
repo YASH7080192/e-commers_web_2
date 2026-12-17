@@ -1,0 +1,41 @@
+{
+  "migrationId": "owner_review_pending_20261203",
+  "products": [
+    {
+      "sourceKey": "6af4b6ee2013a04fecac9dba",
+      "name": "Mahadev in the Clouds Poster",
+      "slug": "mahadev-in-the-clouds-poster",
+      "description": "A dramatic depiction of Mahadev beneath a moonlit sky, surrounded by clouds in deep blue tones.",
+      "category": "Mahadev Posters",
+      "images": [],
+      "variants": [{ "size": "A4", "paperQuality": "Matte 250 GSM", "finish": "Unframed", "price": 299, "stock": 8, "active": true }],
+      "seoTitle": "Mahadev in the Clouds Poster | Pandit Ji Poster Wali",
+      "tag": "Mahadev",
+      "ownerVerified": false
+    },
+    {
+      "sourceKey": "6af4b94d2013a04fecaca374",
+      "name": "Radha Krishna Divine Love Poster",
+      "slug": "radha-krishna-divine-love-poster",
+      "description": "A colourful depiction of Radha and Krishna with peacock-feather details against a dark green background.",
+      "category": "Radha Krishna Posters",
+      "images": [],
+      "variants": [{ "size": "A4", "paperQuality": "Matte 250 GSM", "finish": "Unframed", "price": 299, "stock": 10, "active": true }],
+      "seoTitle": "Radha Krishna Divine Love Poster | Pandit Ji Poster Wali",
+      "tag": "Radha Krishna",
+      "ownerVerified": false
+    },
+    {
+      "sourceKey": "6af4bdbb2013a04fecaca49c",
+      "name": "Hanuman Ji Devotional Poster",
+      "slug": "hanuman-ji-devotional-poster",
+      "description": "A devotional depiction of Hanuman Ji against a dark background, presented as framed wall art.",
+      "category": "Hanuman Ji Posters",
+      "images": [],
+      "variants": [{ "size": "A4", "paperQuality": "Matte 250 GSM", "finish": "Unframed", "price": 299, "stock": 10, "active": true }],
+      "seoTitle": "Hanuman Ji Devotional Poster | Pandit Ji Poster Wali",
+      "tag": "Hanuman Ji",
+      "ownerVerified": false
+    }
+  ]
+}

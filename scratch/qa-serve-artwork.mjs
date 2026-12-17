@@ -1,0 +1,12 @@
+import path from 'node:path';
+import express from 'express';
+import mongoose from 'mongoose';
+const uri=process.env.MONGODB_URI||'';
+if(!/^mongodb:\/\/127\.0\.0\.1:27017\/pjpw_browser_qa_artwork_[a-z0-9_]+$/.test(uri))throw new Error('Refusing non-QA database');
+for(const key of ['CLOUDINARY_CLOUD_NAME','CLOUDINARY_API_KEY','CLOUDINARY_API_SECRET','RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','SMTP_HOST','WHATSAPP_ACCESS_TOKEN'])process.env[key]='';
+process.env.CUSTOM_REQUEST_STORAGE='gridfs';process.env.NODE_ENV='production';process.env.CLIENT_URL='http://127.0.0.1:43127';
+const {app}=await import('../dist-server/server/app.js');
+await mongoose.connect(uri);
+app.use(express.static(path.resolve('dist')));
+app.use((_req,res)=>res.sendFile(path.resolve('dist/index.html')));
+app.listen(43127,'127.0.0.1',()=>console.log('Isolated QA site ready'));
