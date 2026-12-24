@@ -11,6 +11,7 @@ const money = (value: number) => `₹${Number(value || 0).toLocaleString('en-IN'
 
 export default function AdminPOS() {
   const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
   const [productId, setProductId] = useState('');
   const [variantIndex, setVariantIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -27,7 +28,8 @@ export default function AdminPOS() {
         setProducts(available);
         setProductId(available[0]?._id || '');
       })
-      .catch(reason => setError(reason instanceof Error ? reason.message : 'Products could not be loaded.'));
+      .catch(reason => setError(reason instanceof Error ? reason.message : 'Products could not be loaded.'))
+      .finally(() => setLoading(false));
   }, []);
 
   const product = products.find(item => item._id === productId);
@@ -69,7 +71,7 @@ export default function AdminPOS() {
     <div className="adminPageHead"><div><div className="adminEyebrow">IN STORE</div><h1 className="adminPageTitle">Record offline sale</h1><p className="adminPageSub">Record a shop counter sale and print its bill.</p></div><Link to="/admin" className="adminBtn adminBtnOutline">Dashboard</Link></div>
     {error && <div className="adminNotice adminNoticeError" role="alert">{error}</div>}
     {savedOrder && <div className="adminNotice adminNoticeSuccess" role="status">Sale {savedOrder.orderNumber} saved for {money(savedOrder.total)}. <button type="button" className="filter" onClick={() => printOfflineBill(savedOrder)}>Print bill</button></div>}
-    {!products.length && !error ? <div className="adminLoading">Loading products…</div> : <form className="adminPosForm" onSubmit={submit}>
+    {loading ? <div className="adminLoading" role="status">Loading products…</div> : !products.length ? <div className="adminLoading">{error ? 'Products are unavailable. Reload this page to try again.' : <>There are no verified, in-stock posters available for a sale. <Link to="/admin/products">Manage products</Link></>}</div> : <form className="adminPosForm" onSubmit={submit}>
       <label>Customer name<input name="name" required minLength={2}/></label>
       <label>Phone number<input name="phone" type="tel" required minLength={10}/></label>
       <label>Search posters<input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search by name"/></label><label>Poster<select value={productId} onChange={event => { setProductId(event.target.value); setVariantIndex(0); }} required>{products.filter(item=>item._id===productId||item.name.toLowerCase().includes(search.toLowerCase())).map(item => <option key={item._id} value={item._id}>{item.name}</option>)}</select></label>

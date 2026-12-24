@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, BarChart3, CheckCircle2, CircleHelp, FolderOpen, Image, LayoutDashboard, LogOut, Megaphone, Menu, Package, Plus, RotateCcw, Settings, ShoppingBag, Star, Tags, Truck, Users, X, Clock3 } from 'lucide-react';
-import { request } from './api';
+import { ApiError, request } from './api';
 
 const AdminProducts = lazy(() => import('./AdminProducts'));
 const AdminCategories = lazy(() => import('./AdminCategories'));
@@ -31,10 +31,13 @@ function useAdminAuth() {
   const location = useLocation();
   const token = localStorage.getItem('pjpw_token');
   const [verified, setVerified] = useState(false);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let active = true;
     setVerified(false);
+    setError(false);
     if (!token) {
       navigate('/admin/login', { replace: true, state: { from: location.pathname } });
       return () => { active = false; };
@@ -42,20 +45,21 @@ function useAdminAuth() {
     request<{ user: { role: string } }>('/auth/me').then(result => {
       if (!active) return;
       if (result.user?.role !== 'admin') {
-        localStorage.removeItem('pjpw_token');
         navigate('/admin/login', { replace: true });
         return;
       }
       setVerified(true);
-    }).catch(() => {
+    }).catch(reason => {
       if (!active) return;
-      localStorage.removeItem('pjpw_token');
-      navigate('/admin/login', { replace: true });
+      if (reason instanceof ApiError && reason.status === 401) {
+        if (localStorage.getItem('pjpw_token') === token) localStorage.removeItem('pjpw_token');
+        navigate('/admin/login', { replace: true });
+      } else setError(true);
     });
     return () => { active = false; };
-  }, [location.pathname, navigate, token]);
+  }, [location.pathname, navigate, token, attempt]);
 
-  return verified;
+  return { verified, error, retry: () => setAttempt(value => value + 1) };
 }
 
 async function downloadSalesReport(){
@@ -135,7 +139,8 @@ function AdminDashboard() {
 function AdminShell() {
   const authenticated = useAdminAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  if (!authenticated) return <div className="adminLoading">Checking administrator access…</div>;
+  if (authenticated.error) return <div className="adminLoading" role="alert">Administrator access could not be checked. <button type="button" className="adminBtn adminBtnOutline" onClick={authenticated.retry}>Try again</button></div>;
+  if (!authenticated.verified) return <div className="adminLoading">Checking administrator access…</div>;
   return <div className="adminShell"><AdminSidebar open={menuOpen} onClose={() => setMenuOpen(false)}/><div className="adminMain"><AdminHeader onMenuClick={() => setMenuOpen(value => !value)}/><div className="adminBody"><Suspense fallback={<div className="adminLoading">Loading page…</div>}><Outlet/></Suspense></div></div></div>;
 }
 

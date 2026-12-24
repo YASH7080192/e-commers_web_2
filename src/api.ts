@@ -1,4 +1,7 @@
 export const API = '/api';
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) { super(message); this.name = 'ApiError'; }
+}
 export function authHeaders(): Record<string,string> { const token = localStorage.getItem('pjpw_token'); return token ? { Authorization: `Bearer ${token}` } : {}; }
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
@@ -10,7 +13,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
     const details = Array.isArray(payload.details)
       ? payload.details.map((item: { field?: string; message?: string }) => `${item.field ? `${item.field}: ` : ''}${item.message || ''}`).filter(Boolean).join(' · ')
       : '';
-    throw new Error(details || payload.error || 'Request complete nahi ho payi');
+    throw new ApiError(details || payload.error || 'Request complete nahi ho payi', response.status);
   }
   return payload as T;
 }

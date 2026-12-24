@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { request } from './api';
+import { ApiError, request } from './api';
 
-type WishlistContextValue = { ids: string[]; loading: boolean; busy: boolean; error: string; toggle: (id: string) => Promise<void> };
+type WishlistContextValue = { ids: string[]; loading: boolean; busy: boolean; error: string; retry: () => void; toggle: (id: string) => Promise<void> };
 const WishlistContext = createContext<WishlistContextValue | null>(null);
 const key = 'pjpw_wishlist';
 function guestIds(): string[] {
@@ -18,19 +18,22 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(Boolean(token));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
   useEffect(() => {
     let current = true;
-    setError('');
+    setLoadFailed(false);
     if (!token) { setIds(guestIds()); setLoading(false); return () => { current = false; }; }
+    setError('');
     setLoading(true);
     request<{ products: { _id: string }[] }>('/wishlist')
       .then(result => { if (current) setIds(result.products.map(product => product._id)); })
-      .catch(() => { if (current) { setIds([]); setError('Wishlist could not be loaded. Please try again.'); } })
+      .catch(error => { if (!current) return; if (error instanceof ApiError && error.status === 401 && localStorage.getItem('pjpw_token') === token) { localStorage.removeItem('pjpw_token'); setIds(guestIds()); setError('Your session expired. Sign in again to see your account wishlist.'); } else { setLoadFailed(true); setError('Your wishlist is temporarily unavailable. Please try again.'); } })
       .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
-  }, [token]);
+  }, [token, attempt]);
   async function toggle(id: string) {
-    if (loading || busy) return;
+    if (loading || busy || loadFailed) return;
     setBusy(true); setError('');
     try {
       if (token) {
@@ -43,7 +46,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
     } catch { setError('Wishlist could not be updated. Please try again.'); }
     finally { setBusy(false); }
   }
-  return <WishlistContext.Provider value={{ ids, loading, busy, error, toggle }}>{children}</WishlistContext.Provider>;
+  return <WishlistContext.Provider value={{ ids, loading, busy: busy || loadFailed, error, retry: () => { setError(''); setAttempt(value => value + 1); }, toggle }}>{children}</WishlistContext.Provider>;
 }
 export function useWishlist() {
   const context = useContext(WishlistContext);
