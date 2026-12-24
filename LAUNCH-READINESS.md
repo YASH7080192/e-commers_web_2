@@ -22,3 +22,9 @@ Six explicitly opted-in MongoDB integration tests passed against isolated localh
 4. Configure and verify authorized persistent image storage, payment test mode and notification delivery. Test actual provider flows with test credentials only.
 5. Verify a fully isolated staging preview, run the complete customer and admin journey, and validate desktop/mobile layouts and accessibility.
 6. Review the final changes and deployment/rollback plan, then obtain explicit production deployment approval. Verify the deployed site and public API without placing a real order.
+
+## Follow-up on 24 December 2026
+
+The public production product API returned zero products, while the categories endpoint returned one active category and the health endpoint was reachable. The public configuration reported database-backed image uploads. This does not establish whether unpublished products exist, whether the MongoDB connection still targets the earlier inspected database, or why its catalogue is empty. No production data was changed.
+
+Checkout retries now reject reuse of an idempotency key with different item, address, email, coupon or payment details. A local isolated MongoDB integration test verified matching retries, mismatched details, stock handling and cancellation. The default test suite passed 25 tests with six opt-in integration tests skipped; the checkout integration was run separately. A production build passed. This does not certify provider reconciliation, transactional inventory safety, or production readiness.

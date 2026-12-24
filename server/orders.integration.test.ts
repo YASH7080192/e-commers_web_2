@@ -27,6 +27,11 @@ test('real Mongo COD checkout persists, prices server-side, deduplicates and app
     const placed=await fetch(`${base}/orders`,{method:'POST',headers,body:JSON.stringify(requestBody)});assert.equal(placed.status,201);const first:any=await placed.json();orderId=first.order._id;
     assert.equal(first.order.items[0].unitPrice,199);assert.equal(first.order.total,477);assert.match(first.order.orderNumber,/^PJ-\d{4}-[A-F0-9]{16}$/);
     const duplicate=await fetch(`${base}/orders`,{method:'POST',headers,body:JSON.stringify(requestBody)});assert.equal(duplicate.status,200);const second:any=await duplicate.json();assert.equal(second.order._id,orderId);
+    const changedAddress=await fetch(`${base}/orders`,{method:'POST',headers,body:JSON.stringify({...requestBody,shippingAddress:{...requestBody.shippingAddress,line1:'99 Different Test Road'}})});assert.equal(changedAddress.status,409);
+    const changedQuantity=await fetch(`${base}/orders`,{method:'POST',headers,body:JSON.stringify({...requestBody,items:[{...requestBody.items[0],quantity:1}]})});assert.equal(changedQuantity.status,409);
+    const changedMethod=await fetch(`${base}/orders`,{method:'POST',headers,body:JSON.stringify({...requestBody,paymentMethod:'razorpay'})});assert.equal(changedMethod.status,409);
+    const changedEmail=await fetch(`${base}/orders`,{method:'POST',headers,body:JSON.stringify({...requestBody,shippingAddress:{...requestBody.shippingAddress,email:'another@example.test'}})});assert.equal(changedEmail.status,409);
+    const changedCoupon=await fetch(`${base}/orders`,{method:'POST',headers,body:JSON.stringify({...requestBody,couponCode:'DIFFERENT'})});assert.equal(changedCoupon.status,409);
     const savedProduct=await Product.findById(productId);assert.equal(savedProduct.variants[0].stock,6);
     const tracking=await fetch(`${base}/orders/track/${first.order.orderNumber}`);assert.equal(tracking.status,200);const tracked:any=await tracking.json();assert.equal(tracked.order.items[0].name,product.name);assert.equal(tracked.order.total,477);
     const admin=await User.create({name:'Flow Admin',email:adminEmail,phone:'9876543211',passwordHash:await bcrypt.hash('Admin-Password-123',10),role:'admin'});adminId=String(admin._id);
