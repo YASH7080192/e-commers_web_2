@@ -219,7 +219,7 @@ export async function createOrder(items:any[],address:any,userId:string,paymentM
   }
   const configRows=await AdminSettings.find({key:{$in:['codCharge','onlineDiscount','shippingCharge','freeShippingMinimum']}}).lean();const config=Object.fromEntries(configRows.map((x:any)=>[x.key,Number(x.value)]));const codCharge=Number.isFinite(config.codCharge)?config.codCharge:COD_CHARGE;const onlineDiscount=Number.isFinite(config.onlineDiscount)?config.onlineDiscount:ONLINE_PAYMENT_DISCOUNT;const shippingCharge=Number.isFinite(config.shippingCharge)?config.shippingCharge:COD_CHARGE;const freeMinimum=Number.isFinite(config.freeShippingMinimum)?config.freeShippingMinimum:999;
   if(paymentMethod==='razorpay')discount=Math.min(subtotal,discount+onlineDiscount);
-  const deliveryCharge=paymentMethod==='offline'?0:paymentMethod==='cod'?codCharge:(subtotal-discount>=freeMinimum?0:shippingCharge);const user=customer?null:await User.findById(userId);const reserved:any[]=[];
+  const deliveryCharge=paymentMethod==='offline'?0:paymentMethod==='cod'?codCharge:(subtotal-discount>=freeMinimum?0:shippingCharge);const user=customer?null:await User.findById(userId);const reserved:any[]=[];let orderPersisted=false;
   try{
     for(const line of lines){
       const frameMatch={$in:[line.variant.frame||'',null]};
@@ -227,10 +227,11 @@ export async function createOrder(items:any[],address:any,userId:string,paymentM
       if(result.modifiedCount!==1)throw Object.assign(new Error(`${line.product.name}: stock changed while checking out; please retry`),{status:409});reserved.push(line);
     }
     const order=await Order.create({orderNumber:`PJ-${new Date().getFullYear()}-${crypto.randomBytes(8).toString('hex').toUpperCase()}`,idempotencyKey,user:user?._id,customer:customer||{name:address.name||user?.name,email:address.email||user?.email,phone:address.phone||user?.phone},shippingAddress:address,items:lines.map(x=>({product:x.product._id,name:x.product.name,slug:x.product.slug,size:x.variant.size,paperQuality:x.variant.paperQuality,finish:x.variant.finish,frame:x.variant.frame,unitPrice:x.unitPrice,quantity:x.quantity,image:x.product.images[0]})),subtotal,deliveryCharge,discount,total:Math.max(0,subtotal+deliveryCharge-discount),paymentMethod:paymentMethod==='offline'?'cash':paymentMethod,paymentStatus:'pending',status:'Pending',channel:paymentMethod==='offline'?'offline':'online',couponCode,statusHistory:[{status:'Pending',at:new Date()}]});
+    orderPersisted=true;
     if(coupon){coupon.usedCount+=1;await coupon.save();}
     return order;
   }catch(error){
-    await Promise.all(reserved.map(line=>Product.updateOne({_id:line.product._id},{$inc:{'variants.$[variant].stock':line.quantity}},{arrayFilters:[{'variant.size':line.variant.size,'variant.paperQuality':line.variant.paperQuality,'variant.finish':line.variant.finish,'variant.frame':{$in:[line.variant.frame||'',null]}}]})));
+    if(!orderPersisted)await Promise.all(reserved.map(line=>Product.updateOne({_id:line.product._id},{$inc:{'variants.$[variant].stock':line.quantity}},{arrayFilters:[{'variant.size':line.variant.size,'variant.paperQuality':line.variant.paperQuality,'variant.finish':line.variant.finish,'variant.frame':{$in:[line.variant.frame||'',null]}}]})));
     throw error;
   }
 }
