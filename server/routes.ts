@@ -89,12 +89,31 @@ api.get('/products',wrap(async(req,res)=>{
    if(req.query.paperQuality)variantFilter.paperQuality=String(req.query.paperQuality).slice(0,80);
    if(req.query.finish)variantFilter.finish=String(req.query.finish).slice(0,80);
    if(req.query.frame)variantFilter.frame=String(req.query.frame).slice(0,100);
-  const minPrice=Number(req.query.minPrice),maxPrice=Number(req.query.maxPrice);if(Number.isFinite(minPrice)&&minPrice>0||Number.isFinite(maxPrice)&&maxPrice>0){variantFilter.price={};if(Number.isFinite(minPrice)&&minPrice>0)variantFilter.price.$gte=minPrice;if(Number.isFinite(maxPrice)&&maxPrice>0)variantFilter.price.$lte=maxPrice}if(Object.keys(variantFilter).length)filter.variants={$elemMatch:variantFilter};
+  const minPrice=Number(req.query.minPrice),maxPrice=Number(req.query.maxPrice);
+  filter.variants={$elemMatch:variantFilter};
   const {page,pageSize}=pagination(req.query,24),minRating=Math.min(5,Math.max(0,Number(req.query.minRating)||0));
-  const sortKey=String(req.query.sort||'featured');const sort:any=sortKey==='price-low'?{'variants.price':1}:sortKey==='price-high'?{'variants.price':-1}:sortKey==='newest'?{createdAt:-1}:sortKey==='popular'?{reviewCount:-1,averageRating:-1,createdAt:-1}:sortKey==='rating'?{averageRating:-1,reviewCount:-1,createdAt:-1}:{featured:-1,createdAt:-1};
-  const base:any[]=[{$match:filter},{$lookup:{from:'reviews',let:{productId:'$_id'},pipeline:[{$match:{$expr:{$and:[{$eq:['$product','$$productId']},{$eq:['$approved',true]}]}}},{$group:{_id:null,averageRating:{$avg:'$rating'},reviewCount:{$sum:1}}}],as:'reviewStats'}},{$addFields:{averageRating:{$ifNull:[{$arrayElemAt:['$reviewStats.averageRating',0]},0]},reviewCount:{$ifNull:[{$arrayElemAt:['$reviewStats.reviewCount',0]},0]}}}];
+  const sortKey=String(req.query.sort||'featured');
+  const sort:any=sortKey==='price-low'?{_catalogMinPrice:1,_id:1}:sortKey==='price-high'?{_catalogMaxPrice:-1,_id:1}:sortKey==='newest'?{createdAt:-1}:sortKey==='popular'?{reviewCount:-1,averageRating:-1,createdAt:-1}:sortKey==='rating'?{averageRating:-1,reviewCount:-1,createdAt:-1}:{featured:-1,createdAt:-1};
+  // Price overrides are rupee selling prices, applied only when below a variant price.
+  // Match price and the selected options on the same active variant.
+  const optionConditions:any[]=[{$ne:['$$variant.active',false]}];
+  if(req.query.inStock==='true')optionConditions.push({$gt:['$$variant.stock',0]});
+  for(const field of ['size','paperQuality','finish','frame'])if(variantFilter[field]!==undefined)optionConditions.push({$eq:[`$$variant.${field}`,{$literal:variantFilter[field]}]});
+  const priceConditions:any[]=[];
+  if(Number.isFinite(minPrice)&&minPrice>0)priceConditions.push({$gte:['$$price',minPrice]});
+  if(Number.isFinite(maxPrice)&&maxPrice>0)priceConditions.push({$lte:['$$price',maxPrice]});
+  const base:any[]=[
+    {$match:filter},
+    {$set:{_catalogVariants:{$filter:{input:'$variants',as:'variant',cond:{$and:optionConditions}}}}},
+    {$set:{_catalogPrices:{$map:{input:'$_catalogVariants',as:'variant',in:{$cond:[{$and:[{$gt:[{$ifNull:['$discountPrice',0]},0]},{$lt:['$discountPrice','$$variant.price']}]},'$discountPrice','$$variant.price']}}}}},
+    {$set:{_catalogPrices:{$filter:{input:'$_catalogPrices',as:'price',cond:priceConditions.length?{$and:priceConditions}:true}}}},
+    {$match:{'_catalogPrices.0':{$exists:true}}},
+    {$set:{_catalogMinPrice:{$min:'$_catalogPrices'},_catalogMaxPrice:{$max:'$_catalogPrices'}}},
+    {$lookup:{from:'reviews',let:{productId:'$_id'},pipeline:[{$match:{$expr:{$and:[{$eq:['$product','$$productId']},{$eq:['$approved',true]}]}}},{$group:{_id:null,averageRating:{$avg:'$rating'},reviewCount:{$sum:1}}}],as:'reviewStats'}},
+    {$addFields:{averageRating:{$ifNull:[{$arrayElemAt:['$reviewStats.averageRating',0]},0]},reviewCount:{$ifNull:[{$arrayElemAt:['$reviewStats.reviewCount',0]},0]}}}
+  ];
   if(minRating>0)base.push({$match:{averageRating:{$gte:minRating}}});
-  const [rows,count]=await Promise.all([Product.aggregate([...base,{$sort:sort},{$skip:(page-1)*pageSize},{$limit:pageSize}]),Product.aggregate([...base,{$count:'total'}])]);
+  const [rows,count]=await Promise.all([Product.aggregate([...base,{$sort:sort},{$skip:(page-1)*pageSize},{$limit:pageSize},{$unset:['_catalogVariants','_catalogPrices','_catalogMinPrice','_catalogMaxPrice']}]),Product.aggregate([...base,{$count:'total'}])]);
   const products=rows.map((product:any)=>({...product,variants:product.variants.filter((variant:any)=>variant.active!==false)}));const total=count[0]?.total||0;res.json({products,pagination:{page,pageSize,total,pages:Math.ceil(total/pageSize)}});
 }));
 api.get('/products/by-ids',wrap(async(req,res)=>{const ids=String(req.query.ids||'').split(',').filter(id=>/^[a-f0-9]{24}$/i.test(id)).slice(0,100);const products=ids.length?await Product.find({_id:{$in:ids},...storefrontProductFilter}).lean():[];res.json({products})}));
