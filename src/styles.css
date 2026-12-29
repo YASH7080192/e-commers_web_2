@@ -474,3 +474,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 .editorialCategory:focus-visible,.productArt a:focus-visible{outline-offset:-4px}.homeFooterGrid a:hover,.homeFooterBottom a:hover{text-decoration:underline}.editorialStrip span{line-height:1.4}
 @media(max-width:650px){.editorialActions{gap:18px}.editorialHeroVisual span{max-width:85%;font-size:13px}.editorialHeading{align-items:flex-start;flex-wrap:wrap}.wishlistNotice{justify-content:flex-start}}
 @media(min-width:651px){.editorialHero h1{max-width:43%;font-size:clamp(45px,5.2vw,78px)}}
+
+/* Keep the hero copy and its actions clear of the artwork on wider screens. */
+@media(min-width:651px){.editorialHeroCopy{max-width:calc(37vw - 24px)}.editorialHero h1{max-width:100%}}
