@@ -1,0 +1,756 @@
+﻿{
+  "framework": {
+    "name": "Vite",
+    "slug": "vite"
+  },
+  "basePath": "C:\\Users\\HP\\Downloads\\deepakk\\deepakkk\\scratch\\isolated-preview-src",
+  "fileCount": 99,
+  "totalSize": 5431546,
+  "ignoredCount": 4,
+  "ignored": [
+    ".env.local",
+    ".gitignore",
+    ".vercel",
+    ".vercelignore"
+  ],
+  "directories": [
+    {
+      "path": "public",
+      "fileCount": 5,
+      "size": 4722664
+    },
+    {
+      "path": "src",
+      "fileCount": 39,
+      "size": 352889
+    },
+    {
+      "path": "package-lock.json",
+      "fileCount": 1,
+      "size": 169639
+    },
+    {
+      "path": "server",
+      "fileCount": 40,
+      "size": 169338
+    },
+    {
+      "path": "scripts",
+      "fileCount": 3,
+      "size": 10813
+    },
+    {
+      "path": "package.json",
+      "fileCount": 1,
+      "size": 1988
+    },
+    {
+      "path": "index.html",
+      "fileCount": 1,
+      "size": 1220
+    },
+    {
+      "path": "vercel.json",
+      "fileCount": 1,
+      "size": 687
+    },
+    {
+      "path": "tsconfig.app.json",
+      "fileCount": 1,
+      "size": 516
+    },
+    {
+      "path": "tsconfig.server.json",
+      "fileCount": 1,
+      "size": 472
+    },
+    {
+      "path": "tsconfig.node.json",
+      "fileCount": 1,
+      "size": 364
+    },
+    {
+      "path": "tailwind.config.js",
+      "fileCount": 1,
+      "size": 281
+    },
+    {
+      "path": "api",
+      "fileCount": 1,
+      "size": 275
+    },
+    {
+      "path": "vite.config.ts",
+      "fileCount": 1,
+      "size": 228
+    },
+    {
+      "path": "tsconfig.json",
+      "fileCount": 1,
+      "size": 104
+    },
+    {
+      "path": "postcss.config.js",
+      "fileCount": 1,
+      "size": 68
+    }
+  ],
+  "largestFiles": [
+    {
+      "path": "public/wall-art-interior.png",
+      "size": 2541578,
+      "mode": 33206,
+      "sha": "aea3de4383f9581088eb394cbc46ac52aac8c302"
+    },
+    {
+      "path": "public/custom-print-editorial.png",
+      "size": 2177208,
+      "mode": 33206,
+      "sha": "bd0c81d52260b3f8af0bfe739d50d84033803260"
+    },
+    {
+      "path": "package-lock.json",
+      "size": 169639,
+      "mode": 33206,
+      "sha": "fd3fe39e84f8a0a732fa76f22058b39dd4c5b073"
+    },
+    {
+      "path": "src/styles.css",
+      "size": 120274,
+      "mode": 33206,
+      "sha": "8c8c50ff6b186ae3426470248dce5f80522c8c1d"
+    },
+    {
+      "path": "server/routes.ts",
+      "size": 68712,
+      "mode": 33206,
+      "sha": "92952352c2d9c452051235a6246d5cbddb886cd8"
+    },
+    {
+      "path": "src/App.tsx",
+      "size": 46090,
+      "mode": 33206,
+      "sha": "e54201149fa53605a9693a2cd2c12669779f9534"
+    },
+    {
+      "path": "src/AdminProducts.tsx",
+      "size": 25333,
+      "mode": 33206,
+      "sha": "389892fc5970ffb6d96123256ee715488f0d3ad2"
+    },
+    {
+      "path": "src/AdminLayout.tsx",
+      "size": 14486,
+      "mode": 33206,
+      "sha": "3ec335ae9e15adb0a37cc6c94aa8856757778479"
+    },
+    {
+      "path": "src/AdminOrders.tsx",
+      "size": 11335,
+      "mode": 33206,
+      "sha": "d76b76d40c5142d959aa766134c28a9a546ddab9"
+    },
+    {
+      "path": "src/AdminCustomRequests.tsx",
+      "size": 10817,
+      "mode": 33206,
+      "sha": "acafc78936d5f47a8e4eeeea2004def726467f60"
+    }
+  ],
+  "files": [
+    {
+      "path": "api/index.ts",
+      "size": 275,
+      "mode": 33206,
+      "sha": "a5bfc1bc0ec40c2326b4c5f178cd75bf5ab97ece"
+    },
+    {
+      "path": "index.html",
+      "size": 1220,
+      "mode": 33206,
+      "sha": "1c029863459381ab194ce8cb24aa5ead95286c48"
+    },
+    {
+      "path": "package-lock.json",
+      "size": 169639,
+      "mode": 33206,
+      "sha": "fd3fe39e84f8a0a732fa76f22058b39dd4c5b073"
+    },
+    {
+      "path": "package.json",
+      "size": 1988,
+      "mode": 33206,
+      "sha": "db1d3f77a547e437c1bfdacb6ba7c590dd55a339"
+    },
+    {
+      "path": "postcss.config.js",
+      "size": 68,
+      "mode": 33206,
+      "sha": "8c0825a9dbd0ea88058a146e25ddc2d3f8be7c7c"
+    },
+    {
+      "path": "public/custom-print-editorial.png",
+      "size": 2177208,
+      "mode": 33206,
+      "sha": "bd0c81d52260b3f8af0bfe739d50d84033803260"
+    },
+    {
+      "path": "public/gallery-room.svg",
+      "size": 3456,
+      "mode": 33206,
+      "sha": "4380e106d7914b27271760143a1053299a0e4f78"
+    },
+    {
+      "path": "public/robots.txt",
+      "size": 148,
+      "mode": 33206,
+      "sha": "36c3186f4e9552822d5ce541f6972b0bd538b711"
+    },
+    {
+      "path": "public/sitemap.xml",
+      "size": 274,
+      "mode": 33206,
+      "sha": "ae22c7c08f46866540666446f8ca1598d1ef5c9f"
+    },
+    {
+      "path": "public/wall-art-interior.png",
+      "size": 2541578,
+      "mode": 33206,
+      "sha": "aea3de4383f9581088eb394cbc46ac52aac8c302"
+    },
+    {
+      "path": "scripts/build.mjs",
+      "size": 830,
+      "mode": 33206,
+      "sha": "41ff7c6d0e05b4286d69cabd7bb44bac304649fa"
+    },
+    {
+      "path": "scripts/catalog-diagnostic.ts",
+      "size": 1962,
+      "mode": 33206,
+      "sha": "3136c84eb4181451d8b464ceffad001d0934dec5"
+    },
+    {
+      "path": "scripts/catalogue-migration.mjs",
+      "size": 8021,
+      "mode": 33206,
+      "sha": "1bbe46132dcdee183f0a4bae2361aaf3b27b3023"
+    },
+    {
+      "path": "server/access.test.ts",
+      "size": 975,
+      "mode": 33206,
+      "sha": "c362494eb2d9d24cc465aab22d21bfef36aea3af"
+    },
+    {
+      "path": "server/app-security.test.ts",
+      "size": 942,
+      "mode": 33206,
+      "sha": "ffee2ad21b7e8c400aedec0c0ce718329530080c"
+    },
+    {
+      "path": "server/app.ts",
+      "size": 3764,
+      "mode": 33206,
+      "sha": "bff46849b716d6498881d1b1b441f3ffc5c9d4bc"
+    },
+    {
+      "path": "server/cart-utils.test.ts",
+      "size": 1091,
+      "mode": 33206,
+      "sha": "640c0bbdf48c565c6feb10364a6f41a1138d6c44"
+    },
+    {
+      "path": "server/catalog-pricing.integration.test.ts",
+      "size": 3120,
+      "mode": 33206,
+      "sha": "35e5258757f6c650dc5e258e38e2fae6c92d016c"
+    },
+    {
+      "path": "server/catalog-status.test.ts",
+      "size": 1806,
+      "mode": 33206,
+      "sha": "73628bf1a428f66d04d046c05c7673478e609a6f"
+    },
+    {
+      "path": "server/catalog-status.ts",
+      "size": 1796,
+      "mode": 33206,
+      "sha": "3a5578b1b2909b0f656f54836ab8c2dd2d9092a7"
+    },
+    {
+      "path": "server/catalogue-migration.integration.test.ts",
+      "size": 3964,
+      "mode": 33206,
+      "sha": "54cfff083373d25166412a24adaf81b96858a2d1"
+    },
+    {
+      "path": "server/csv.test.ts",
+      "size": 580,
+      "mode": 33206,
+      "sha": "4c2ffcafa5b229b3ea17fcce464361399f48bece"
+    },
+    {
+      "path": "server/csv.ts",
+      "size": 337,
+      "mode": 33206,
+      "sha": "8965f0a944c0b45cb5a22cb73a9c411142b2d3e9"
+    },
+    {
+      "path": "server/custom-requests.integration.test.ts",
+      "size": 8051,
+      "mode": 33206,
+      "sha": "99441ad0723c0453ac53fb5b182acaf58f97b7fe"
+    },
+    {
+      "path": "server/db.ts",
+      "size": 576,
+      "mode": 33206,
+      "sha": "e46122a8f750d66b7df9f1fe5bf3039e3e9d988b"
+    },
+    {
+      "path": "server/image-storage.test.ts",
+      "size": 901,
+      "mode": 33206,
+      "sha": "27377fa478af516866a4f672d587473e26c14c99"
+    },
+    {
+      "path": "server/image-storage.ts",
+      "size": 624,
+      "mode": 33206,
+      "sha": "41085fc028326d399b69e5e0405e7467b6ccba7c"
+    },
+    {
+      "path": "server/index.ts",
+      "size": 349,
+      "mode": 33206,
+      "sha": "4aad11a4d93bffd3ee792de389558462f7e57312"
+    },
+    {
+      "path": "server/middleware.ts",
+      "size": 1270,
+      "mode": 33206,
+      "sha": "9217ecaaaa92bfc3643f3d835231653793334c0d"
+    },
+    {
+      "path": "server/models.ts",
+      "size": 10148,
+      "mode": 33206,
+      "sha": "ba6222211dc01427cd58b61cef34ede216ed9036"
+    },
+    {
+      "path": "server/orders.integration.test.ts",
+      "size": 6397,
+      "mode": 33206,
+      "sha": "f0bda6d91224e2134e45669b64206512f76a31cb"
+    },
+    {
+      "path": "server/pagination.test.ts",
+      "size": 1784,
+      "mode": 33206,
+      "sha": "2da795c22428fec016df919bd0bb020e3ac022e5"
+    },
+    {
+      "path": "server/pagination.ts",
+      "size": 589,
+      "mode": 33206,
+      "sha": "71779e97e164a2fd8494b1eb65ba74e7089fce14"
+    },
+    {
+      "path": "server/payment-retry.test.ts",
+      "size": 2796,
+      "mode": 33206,
+      "sha": "9bcbabd351a22b86b23bb81025ae882a35868beb"
+    },
+    {
+      "path": "server/payment.ts",
+      "size": 427,
+      "mode": 33206,
+      "sha": "9b675c2b7a917047beb8c90e3750d9ef33999deb"
+    },
+    {
+      "path": "server/print-quality.test.ts",
+      "size": 458,
+      "mode": 33206,
+      "sha": "e436c011cf8570abaa63268cedfa9e30f15c6d6a"
+    },
+    {
+      "path": "server/private-images.integration.test.ts",
+      "size": 3674,
+      "mode": 33206,
+      "sha": "8b0dda82a56b222d3c5ad10f0c92e711f5942718"
+    },
+    {
+      "path": "server/private-images.test.ts",
+      "size": 1670,
+      "mode": 33206,
+      "sha": "b43fc7bbc2f19e2f68897b6792e74cc9684428fd"
+    },
+    {
+      "path": "server/private-images.ts",
+      "size": 4389,
+      "mode": 33206,
+      "sha": "519cab04c8de2e1a74787ab43f36713b67ee73cc"
+    },
+    {
+      "path": "server/product-artwork.integration.test.ts",
+      "size": 4591,
+      "mode": 33206,
+      "sha": "b152fc286c89960a53b3cca5bcdc633ce40ffdc7"
+    },
+    {
+      "path": "server/products.integration.test.ts",
+      "size": 9906,
+      "mode": 33206,
+      "sha": "a6bc8b188ee4a20ce11d873c124a1f719f3d0388"
+    },
+    {
+      "path": "server/public-images.ts",
+      "size": 1382,
+      "mode": 33206,
+      "sha": "a720788298f5b8c73b072b4f53da2027c5da68e1"
+    },
+    {
+      "path": "server/routes.test.ts",
+      "size": 1297,
+      "mode": 33206,
+      "sha": "d9d34803c7263d8061bb5433ead631366545deeb"
+    },
+    {
+      "path": "server/routes.ts",
+      "size": 68712,
+      "mode": 33206,
+      "sha": "92952352c2d9c452051235a6246d5cbddb886cd8"
+    },
+    {
+      "path": "server/search.test.ts",
+      "size": 586,
+      "mode": 33206,
+      "sha": "82e6da382d14202fd8fdaea2950cc06a16b887b9"
+    },
+    {
+      "path": "server/search.ts",
+      "size": 328,
+      "mode": 33206,
+      "sha": "6c52ce07efecd1ecc04c87c9b30afb2696b0fa9e"
+    },
+    {
+      "path": "server/security.test.ts",
+      "size": 1185,
+      "mode": 33206,
+      "sha": "04d492e403b71f1e071f7018a183951f6d7d0b48"
+    },
+    {
+      "path": "server/seed-admin.ts",
+      "size": 740,
+      "mode": 33206,
+      "sha": "4d9652f6735e46ce805d8a72dc26888f6f27603b"
+    },
+    {
+      "path": "server/seed-catalog.ts",
+      "size": 6597,
+      "mode": 33206,
+      "sha": "baaa041f8e5f977c1a18edff731e24e013e345ab"
+    },
+    {
+      "path": "server/services.smtp.test.ts",
+      "size": 2868,
+      "mode": 33206,
+      "sha": "bba2740bc47ec484b57b720134c465fe8fca67b8"
+    },
+    {
+      "path": "server/services.ts",
+      "size": 6977,
+      "mode": 33206,
+      "sha": "c9ef6f57b3a3e5963e54c98f323bde58079a090f"
+    },
+    {
+      "path": "server/slugify.d.ts",
+      "size": 139,
+      "mode": 33206,
+      "sha": "3b6a137c9352c84f0139b4f79b1aa43224c1565d"
+    },
+    {
+      "path": "server/wishlist-auth.test.ts",
+      "size": 1552,
+      "mode": 33206,
+      "sha": "5524e9674a5497d388656b7083a4cf5f366585d3"
+    },
+    {
+      "path": "src/AccountAuthPages.tsx",
+      "size": 3800,
+      "mode": 33206,
+      "sha": "c9099ea923119b70468738b9806a4a1be011c251"
+    },
+    {
+      "path": "src/AccountPage.tsx",
+      "size": 4362,
+      "mode": 33206,
+      "sha": "70c5ceea44ce652629f698bcfb779d8520e6f508"
+    },
+    {
+      "path": "src/AddressBook.tsx",
+      "size": 3422,
+      "mode": 33206,
+      "sha": "1ed06527c4622dc27e282eddb2fa1d867ebb2ccc"
+    },
+    {
+      "path": "src/AdminCategories.tsx",
+      "size": 5301,
+      "mode": 33206,
+      "sha": "7dffb50a845e4f07c015af9b10bd42b927eec2d3"
+    },
+    {
+      "path": "src/AdminCustomers.tsx",
+      "size": 2492,
+      "mode": 33206,
+      "sha": "d08d636e269a0c3d9896c925fa83608264942b76"
+    },
+    {
+      "path": "src/AdminCustomRequests.tsx",
+      "size": 10817,
+      "mode": 33206,
+      "sha": "acafc78936d5f47a8e4eeeea2004def726467f60"
+    },
+    {
+      "path": "src/AdminLayout.tsx",
+      "size": 14486,
+      "mode": 33206,
+      "sha": "3ec335ae9e15adb0a37cc6c94aa8856757778479"
+    },
+    {
+      "path": "src/AdminOrders.tsx",
+      "size": 11335,
+      "mode": 33206,
+      "sha": "d76b76d40c5142d959aa766134c28a9a546ddab9"
+    },
+    {
+      "path": "src/AdminPOS.tsx",
+      "size": 6715,
+      "mode": 33206,
+      "sha": "0cfb3eb7d1a66f1fdfc428aa96fa74618bc8ef4e"
+    },
+    {
+      "path": "src/AdminProducts.tsx",
+      "size": 25333,
+      "mode": 33206,
+      "sha": "389892fc5970ffb6d96123256ee715488f0d3ad2"
+    },
+    {
+      "path": "src/AdminReviews.tsx",
+      "size": 2603,
+      "mode": 33206,
+      "sha": "adca3c52a92aec0dc30f6b364d4ab13177667fdf"
+    },
+    {
+      "path": "src/AdminSettings.tsx",
+      "size": 1956,
+      "mode": 33206,
+      "sha": "1739f6f250ac38f2ca2c1f17d89e9a2554826433"
+    },
+    {
+      "path": "src/AdminTools.tsx",
+      "size": 8527,
+      "mode": 33206,
+      "sha": "d031397ecad3aa07e609386f80c62c3a043efad6"
+    },
+    {
+      "path": "src/api.ts",
+      "size": 1138,
+      "mode": 33206,
+      "sha": "864e17b6ce8d89e0db6de28f8a3d024dcfefb3f2"
+    },
+    {
+      "path": "src/App.tsx",
+      "size": 46090,
+      "mode": 33206,
+      "sha": "e54201149fa53605a9693a2cd2c12669779f9534"
+    },
+    {
+      "path": "src/AuthPages.tsx",
+      "size": 3475,
+      "mode": 33206,
+      "sha": "719a6741bb2bf4a2f2e13662904b1ca968f5f9c4"
+    },
+    {
+      "path": "src/CartPage.tsx",
+      "size": 9755,
+      "mode": 33206,
+      "sha": "bbcda05d543b89fd2b19bcb521abd28e5cb3cc33"
+    },
+    {
+      "path": "src/cartUtils.ts",
+      "size": 1226,
+      "mode": 33206,
+      "sha": "3099247caa2764503f01588b33b621edbedc0e00"
+    },
+    {
+      "path": "src/CatalogPage.tsx",
+      "size": 9834,
+      "mode": 33206,
+      "sha": "dc88f67046efa660d17aa991d8323b1b6a73d056"
+    },
+    {
+      "path": "src/CheckoutPage.tsx",
+      "size": 8481,
+      "mode": 33206,
+      "sha": "7434ca45b21922db2ec30655ac05679b7c9d62cc"
+    },
+    {
+      "path": "src/ContactPage.tsx",
+      "size": 787,
+      "mode": 33206,
+      "sha": "7a4fefa3c70c7c82a5d5b72c1fe515dab3464c7a"
+    },
+    {
+      "path": "src/CustomerOrderActions.tsx",
+      "size": 1745,
+      "mode": 33206,
+      "sha": "a84e787383379fe4a66707b7ec5d2860c3cbf078"
+    },
+    {
+      "path": "src/CustomOrderPage.tsx",
+      "size": 10076,
+      "mode": 33206,
+      "sha": "f730b2edf6d9b2238e26c8bcfbc14e8e92942609"
+    },
+    {
+      "path": "src/HomePage.tsx",
+      "size": 9579,
+      "mode": 33206,
+      "sha": "d0ecaa4e718255a49c1f683a14a2e345842f8357"
+    },
+    {
+      "path": "src/main.tsx",
+      "size": 631,
+      "mode": 33206,
+      "sha": "d531fd56434da6a077c795c6eb475564ff9d1a66"
+    },
+    {
+      "path": "src/print-quality.ts",
+      "size": 528,
+      "mode": 33206,
+      "sha": "2535937f2a20f1b5e73d53f1507a7b07e09580f5"
+    },
+    {
+      "path": "src/print.ts",
+      "size": 1614,
+      "mode": 33206,
+      "sha": "0c593df17c89b2c35665ee814e8c975d59f98d0e"
+    },
+    {
+      "path": "src/PrivateProductArtwork.tsx",
+      "size": 3402,
+      "mode": 33206,
+      "sha": "3611b3e841a1b5cd996036cb8a8c7cfcbbd52a4a"
+    },
+    {
+      "path": "src/ProductImage.tsx",
+      "size": 690,
+      "mode": 33206,
+      "sha": "7c3cfadf2e98b1f056a557de4d795cd8d4f4a94d"
+    },
+    {
+      "path": "src/ProductImageQuality.tsx",
+      "size": 1201,
+      "mode": 33206,
+      "sha": "dacdaf93dee8e5fee35b5c8de1b2df6a2fdefd9a"
+    },
+    {
+      "path": "src/ProductQuestions.tsx",
+      "size": 1947,
+      "mode": 33206,
+      "sha": "8cd260d64bc51422d80f9a5f5259c21ccc0853cd"
+    },
+    {
+      "path": "src/ProductReviews.tsx",
+      "size": 2183,
+      "mode": 33206,
+      "sha": "3ff1e4b88603a2457123b8c378d696aac5c08e5d"
+    },
+    {
+      "path": "src/SeoMetadata.tsx",
+      "size": 4873,
+      "mode": 33206,
+      "sha": "1a8b51f5d875958161d17137b2100f754b0d2898"
+    },
+    {
+      "path": "src/StoreSearch.tsx",
+      "size": 2201,
+      "mode": 33206,
+      "sha": "f36de837835354e64b1be13944c5741889e9a5d0"
+    },
+    {
+      "path": "src/styles.css",
+      "size": 120274,
+      "mode": 33206,
+      "sha": "8c8c50ff6b186ae3426470248dce5f80522c8c1d"
+    },
+    {
+      "path": "src/VariantEditor.tsx",
+      "size": 3677,
+      "mode": 33206,
+      "sha": "2f784548513b76b1f0f39e43c1d5e28073753684"
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "size": 39,
+      "mode": 33206,
+      "sha": "71c844db2f4fe9a46327322efd94b15f066a8bdb"
+    },
+    {
+      "path": "src/Wishlist.tsx",
+      "size": 3085,
+      "mode": 33206,
+      "sha": "03bdaea6101ace1d970e93ef18bcef93b1d5da71"
+    },
+    {
+      "path": "src/WishlistState.tsx",
+      "size": 3209,
+      "mode": 33206,
+      "sha": "15c61eef5a915d5ad976e5084f7522d3be9fc7e5"
+    },
+    {
+      "path": "tailwind.config.js",
+      "size": 281,
+      "mode": 33206,
+      "sha": "35afda4ac03bed2d43344862e8faaee3b99d9b64"
+    },
+    {
+      "path": "tsconfig.app.json",
+      "size": 516,
+      "mode": 33206,
+      "sha": "7d03e61c0cd995dba6ed0551dc099c775167fb5f"
+    },
+    {
+      "path": "tsconfig.json",
+      "size": 104,
+      "mode": 33206,
+      "sha": "716597f0b042afe30cff2c1b62c2f7be12f88ebf"
+    },
+    {
+      "path": "tsconfig.node.json",
+      "size": 364,
+      "mode": 33206,
+      "sha": "d62a429078bc920c173cc8e14024f86acbc92d8b"
+    },
+    {
+      "path": "tsconfig.server.json",
+      "size": 472,
+      "mode": 33206,
+      "sha": "36df980e282124b5ca0d9cdca0ac317981337ada"
+    },
+    {
+      "path": "vercel.json",
+      "size": 687,
+      "mode": 33206,
+      "sha": "5ea7fd645120cc2e3794e9208ff20431bf8ec5ce"
+    },
+    {
+      "path": "vite.config.ts",
+      "size": 228,
+      "mode": 33206,
+      "sha": "c58af079b59116aa042eb5bcd2873902e66d38cc"
+    }
+  ]
+}

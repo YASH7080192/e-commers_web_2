@@ -39,7 +39,7 @@ Run `npm run diagnose:catalog` to print a read-only summary and the reasons prod
 
 On Vercel, product image uploads use Cloudinary when all three Cloudinary credentials are configured; otherwise they use a separate public MongoDB GridFS bucket. Uploads are limited to 4 MB per image. Existing `/uploads/products/` paths reference local files and must be re-uploaded or migrated before they can work on serverless hosting. No existing product records are changed automatically.
 
-## Environment and file storage
+## Environment and file storage  
 
 - `.env.example` documents configuration names; fill actual credentials only in the ignored `.env` file or deployment environment.
 - Product uploads under `uploads/` are ignored. Back them up and deploy them separately if the shop uses local image storage.
