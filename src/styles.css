@@ -477,3 +477,27 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 
 /* Keep the hero copy and its actions clear of the artwork on wider screens. */
 @media(min-width:651px){.editorialHeroCopy{max-width:calc(37vw - 24px)}.editorialHero h1{max-width:100%}}
+
+/* Collection and dashboard: a quiet gallery surface with readable controls. */
+.catalogHero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:300px;overflow:hidden;background:#4b453c;color:#fff}
+.catalogHero>img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 52%}
+.catalogHero::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(34,30,27,.9),rgba(34,30,27,.58) 47%,rgba(34,30,27,.14))}
+.catalogHeroCopy{width:min(660px,80%);padding:clamp(30px,5vw,66px)}
+.catalogHeroEyebrow{font-size:10px;letter-spacing:.18em;font-weight:700;margin:0 0 17px;color:#f2e9dd}
+.catalogHero h1{font:400 clamp(38px,4.4vw,65px)/1.04 Georgia,serif;letter-spacing:-.045em;overflow-wrap:anywhere;margin:0 0 15px}
+.catalogHeroCopy>p:not(.catalogHeroEyebrow){font-size:14px;line-height:1.7;margin:0;max-width:400px;color:#f3eee8}
+.catalogHeroCopy>span{display:block;margin-top:20px;font-size:10px;color:#ede4d8}
+.catalogHeading h2{font:400 clamp(27px,2.6vw,37px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:7px 0}
+.catalogHeadingActions label{display:flex;align-items:center;gap:10px;font-size:12px;color:#625d55}
+.catalogHeadingActions select{min-height:42px}
+.printMainImage{height:auto;aspect-ratio:4/5;max-height:700px}
+.printThumbs button{transition:border-color .2s,transform .2s}.printThumbs button:hover{border-color:#24211e;transform:translateY(-2px)}
+.printVariant{cursor:pointer;transition:background .18s,border-color .18s}.printVariant:hover{border-color:#70685e}.printVariant.active{background:#fff}
+.adminStatCard{min-width:0;transition:transform .2s,border-color .2s}.adminStatCard:hover{transform:translateY(-2px);border-color:#d1c6b8}
+.adminRevenueSection{overflow:hidden}.adminSectionHint{margin:5px 0 0;font-size:12px;color:#817970}
+.adminRevenueChart{min-height:230px;padding:24px 24px 12px;display:flex;align-items:end;gap:clamp(12px,2.5vw,36px);overflow-x:auto;border-bottom:1px solid #f0ece6}
+.adminRevenueColumn{min-width:56px;max-width:100px;flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;color:#706960}
+.adminRevenueAmount{font-weight:700;color:#302b26;white-space:nowrap}.adminRevenueTrack{height:140px;width:min(48px,75%);display:flex;align-items:end;background:#f4f1ec;border-radius:7px 7px 0 0}.adminRevenueBar{width:100%;min-height:2px;background:#a5684f;border-radius:7px 7px 0 0}.adminRevenueMonth{white-space:nowrap}
+.adminRevenueDetails{padding:14px 20px;color:#605950;font-size:12px}.adminRevenueDetails summary{cursor:pointer;font-weight:650}.adminRevenueDetails .adminTable{margin-top:14px}
+.checkoutIntro{color:#706960;line-height:1.6;margin:0 0 24px}.checkoutSavedAddress{display:grid;gap:6px;margin:18px 0;padding:18px;border:1px solid #dfdad1;background:#f4f0e9;color:#5f5951;font-size:13px;line-height:1.6}.checkoutSavedAddress strong{color:#201d1a}.checkoutPage input:focus-visible,.checkoutPage select:focus-visible{outline:2px solid #a55d3e;outline-offset:2px}
+@media(max-width:650px){.catalogHero{min-height:230px}.catalogHero::after{background:linear-gradient(90deg,rgba(34,30,27,.91),rgba(34,30,27,.55))}.catalogHeroCopy{width:100%;padding:32px 24px}.catalogHero h1{font-size:clamp(34px,10vw,46px)}.catalogHeading{gap:14px}.catalogHeading h2{font-size:30px}.catalogHeadingActions label{gap:0}.printMainImage{height:auto;aspect-ratio:4/5;max-height:510px}.adminRevenueChart{padding:20px 16px 12px;gap:12px}.adminRevenueColumn{min-width:52px}}
