@@ -1,0 +1,2 @@
+Premium forest-green gallery redesign · 2027-01-01
+Visual-only staging: backend and payment services disabled.
